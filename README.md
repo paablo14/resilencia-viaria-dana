@@ -147,7 +147,7 @@ Los ficheros originales (`.pbf` de OpenStreetMap y shapefiles del SNCZI, varios 
 └── .github/      integración continua
 ```
 
-La bitácora, con el registro del trabajo asistido por IA y las decisiones tomadas, está en [`docs/BITACORA.md`](docs/BITACORA.md).
+La bitácora, con el registro del trabajo y las decisiones tomadas, está en [`docs/BITACORA.md`](docs/BITACORA.md).
 
 ## Datos y licencias
 - **OpenStreetMap**, extracto de Geofabrik del 18-12-2026: licencia ODbL, © colaboradores de OpenStreetMap.
@@ -156,5 +156,3 @@ La bitácora, con el registro del trabajo asistido por IA y las decisiones tomad
 
 ## Autores
 **Pablo García Guerrero** · **Ruixiang Zheng Lin** — Grupo 3.4
-
-Trabajo realizado con asistencia de IA generativa; el detalle de qué hizo cada miembro y cada herramienta está en el apartado 5 de la memoria.
