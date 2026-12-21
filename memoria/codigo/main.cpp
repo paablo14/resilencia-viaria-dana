@@ -1,4 +1,4 @@
-// main.cpp - Resiliencia de la red viaria ante inundaciones (AED I, Tema 4).
+// Programa principal: resiliencia de la red viaria ante inundaciones (AED I, Tema 4).
 //
 // Uso:
 //   ./aed_grafos --escenario base|T10|T50|T100|T500 [opciones]
@@ -6,13 +6,13 @@
 //   --datos DIR            carpeta con los CSV del preprocesado (datasets/procesado)
 //   --salida DIR           carpeta de resultados (resultados)
 //   --peso tiempo|distancia  coste de las aristas (tiempo)
-//   --puentes              los puentes y tuneles no se cortan (variante)
+//   --puentes              los puentes y túneles no se cortan (variante)
 //   --factor X             las aristas cortadas siguen usables con coste x X
-//   --umbral U             corta solo si la fraccion inundada de la arista es >= U (0..1)
-//   --rendimiento          mide Dijkstra (clase/heap) y Floyd/Warshall segun el tamano
-//   --dijkstra heap|clase  version de Dijkstra usada para los tiempos (heap)
+//   --umbral U             corta solo si la fracción inundada de la arista es >= U (0..1)
+//   --rendimiento          mide Dijkstra (clase/heap) y Floyd/Warshall según el tamaño
+//   --dijkstra heap|clase  versión de Dijkstra que usamos para los tiempos (heap)
 //   --hospitales referencia|todos   hospitales de destino (referencia)
-//   --comparar             ejecuta ambas versiones de Dijkstra y las contrasta
+//   --comparar             ejecuta las dos versiones de Dijkstra y las compara
 //   --apsp N               contrasta Floyd/Warshall con Dijkstra en un subgrafo de N nodos
 #include <algorithm>
 #include <chrono>
@@ -68,7 +68,8 @@ static Opciones leer_args(int argc, char** argv) {
     return o;
 }
 
-// Distancia de cada nodo al hospital mas cercano (grafo inverso desde los hospitales).
+// Distancia de cada nodo al hospital más cercano. Recorremos el grafo inverso desde los hospitales,
+// así hacemos una sola ejecución de Dijkstra en vez de una por núcleo.
 static Camino acceso_hospitales(const Grafo& g, const vector<int>& hosp, const Escenario& e,
                                 Peso p, const string& version) {
     if (version == "heap") return dijkstra_heap(g, hosp, e, p, true);
@@ -88,7 +89,7 @@ int main(int argc, char** argv) try {
     Datos d = cargar_datos(o.datos);
     const Grafo& g = d.g;
 
-    // ---- rendimiento (no depende del escenario)
+    // rendimiento: no depende del escenario, así que salimos al terminar
     if (o.rendimiento) {
         fs::create_directories(o.salida);
         auto mejor = [](int reps, auto&& fn) { double b = INF; for (int i = 0; i < reps; ++i) { auto t = Reloj::now(); fn(); b = min(b, ms_desde(t)); } return b; };
@@ -120,7 +121,7 @@ int main(int argc, char** argv) try {
         return 0;
     }
 
-    // ---- escenario
+    // escenario: construimos la máscara de aristas cortadas (en "base" no cortamos ninguna)
     vector<char> mascara;
     Escenario esc;
     if (o.escenario != "base") {
@@ -134,14 +135,14 @@ int main(int argc, char** argv) try {
                            (o.factor < INF ? "_pen" + to_string((int)o.factor) : "") +
                            (o.peso == Peso::Distancia ? "_dist" : "");
     fs::create_directories(o.salida + "/" + etiqueta);
-    map<string, double> R;  // resumen: metrica -> valor
+    map<string, double> R;  // resumen: métrica -> valor
     auto t0 = Reloj::now();
 
     R["nodos"] = g.n;
     R["aristas"] = g.m;
     R["aristas_cortadas"] = (double)cortadas;
 
-    // ---- componentes conexas (BFS)
+    // componentes conexas (BFS)
     t0 = Reloj::now();
     Componentes cc = BFS_comp(g, esc);
     R["ms_bfs_componentes"] = ms_desde(t0);
@@ -150,7 +151,7 @@ int main(int argc, char** argv) try {
     R["conexas_nodos_fuera_mayor"] = g.n - cc.tam[cc.mayor];
     R["conexas_aislados_tam1"] = (double)count(cc.tam.begin(), cc.tam.end(), 1);
 
-    // ---- puntos de articulacion y puentes (Tarjan)
+    // puntos de articulación y puentes (Tarjan)
     t0 = Reloj::now();
     Articulacion cr = puntos_articulacion(g, esc);
     R["ms_tarjan_articulacion"] = ms_desde(t0);
@@ -163,7 +164,7 @@ int main(int argc, char** argv) try {
         ofstream h(o.salida + "/" + etiqueta + "/puentes.csv");
         h << "id_arista,impacto\n";
         for (size_t i = 0; i < cr.puentes.size(); ++i) h << cr.puentes[i] << ',' << cr.impacto_puente[i] << "\n";
-        constexpr int UMBRAL_IMPACTO = 50;  // "critico" = aisla al menos 50 nodos
+        constexpr int UMBRAL_IMPACTO = 50;  // llamamos crítico a lo que aísla al menos 50 nodos
         double imax_p = 0, imax_a = 0; int crit_p = 0, crit_a = 0;
         for (int x : cr.impacto_puente) { imax_p = max<double>(imax_p, x); crit_p += x >= UMBRAL_IMPACTO; }
         for (int v = 0; v < g.n; ++v) if (cr.articulacion[v]) { imax_a = max<double>(imax_a, cr.impacto_art[v]); crit_a += cr.impacto_art[v] >= UMBRAL_IMPACTO; }
@@ -171,7 +172,7 @@ int main(int argc, char** argv) try {
         R["impacto_max_puente"] = imax_p; R["impacto_max_articulacion"] = imax_a;
     }
 
-    // ---- componentes fuertemente conexas
+    // componentes fuertemente conexas
     t0 = Reloj::now();
     Componentes scc = componentes_fuertemente_conexas(g, esc);
     R["ms_scc"] = ms_desde(t0);
@@ -179,7 +180,7 @@ int main(int argc, char** argv) try {
     R["scc_mayor"] = scc.tam[scc.mayor];
     R["scc_nodos_fuera_mayor"] = g.n - scc.tam[scc.mayor];
 
-    // ---- acceso a hospitales (Dijkstra inverso multifuente)
+    // acceso a hospitales (Dijkstra inverso con todos los hospitales como origen)
     vector<int> hosp_nodos;
     vector<string> hosp_nombres;
     for (const Hospital& h : d.hospitales)
@@ -191,7 +192,7 @@ int main(int argc, char** argv) try {
     Camino acc = acceso_hospitales(g, hosp_nodos, esc, o.peso, o.dijkstra);
     R["ms_dijkstra_" + o.dijkstra] = ms_desde(t0);
 
-    if (o.comparar) {  // contraste de las dos versiones de Dijkstra
+    if (o.comparar) {  // comprobamos que las dos versiones de Dijkstra dan lo mismo
         string otra = o.dijkstra == "heap" ? "clase" : "heap";
         t0 = Reloj::now();
         Camino acc2 = acceso_hospitales(g, hosp_nodos, esc, o.peso, otra);
@@ -234,7 +235,7 @@ int main(int argc, char** argv) try {
     long inaccesibles_nodos = count_if(acc.D.begin(), acc.D.end(), [](double x) { return x == INF; });
     R["nodos_sin_acceso_hospital"] = (double)inaccesibles_nodos;
 
-    // ---- Floyd / Warshall frente a Dijkstra en un subgrafo (OE4)
+    // Floyd y Warshall frente a Dijkstra en un subgrafo pequeño (OE4)
     if (o.apsp > 0 && !hosp_nodos.empty()) {
         vector<int> orig;
         Grafo sub = subgrafo_bfs(g, hosp_nodos[0], o.apsp, orig);
@@ -267,7 +268,7 @@ int main(int argc, char** argv) try {
         R["warshall_discrepancias"] = (double)discrepancias;
     }
 
-    // ---- resumen
+    // guardamos el resumen del escenario
     ofstream f(o.salida + "/" + etiqueta + "/resumen.csv");
     f << "metrica,valor\n" << fixed << setprecision(3);
     for (auto& [k, v] : R) f << k << ',' << v << "\n";

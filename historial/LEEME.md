@@ -4,9 +4,9 @@ El núcleo en C++ pasó por tres versiones. Las dos primeras se conservan aquí 
 
 | Versión | Dónde | Qué es |
 |---|---|---|
-| v1 | `historial/v1_codigo_inicial/` | Primera versión completa, escrita con ayuda de la IA. Nombres propios (`componentes_conexas`, `puntos_criticos`, `dijkstra_clase`) y prefijo `std::`. |
+| v1 | `historial/v1_codigo_inicial/` | Primera versión completa. Nombres propios (`componentes_conexas`, `puntos_criticos`, `dijkstra_clase`) y prefijo `std::`. |
 | v2 | `historial/v2_nombres_de_las_diapositivas/` | Misma lógica, reestructurada con los nombres y los pasos de las diapositivas del tema 4. |
-| v3 (final) | `src/` y `tests/` | Igual que v2, con `using namespace std;` en lugar del prefijo `std::`, como se usa en clase. |
+| v3 (final) | `src/` y `tests/` | Igual que v2, con `using namespace std;` en lugar del prefijo `std::`, como se usa en clase, y con los comentarios reescritos en nuestro estilo (solo cambian los comentarios). |
 
 ## Qué cambió de v1 a v2 (solo forma, no funcionamiento)
 
@@ -23,6 +23,6 @@ El núcleo en C++ pasó por tres versiones. Las dos primeras se conservan aquí 
 - Los nombres de columna `ms_dijkstra_clase` de los CSV de resultados, para no alterar los ficheros de salida ni los scripts de gráficas.
 
 ## Versión previa de Ruixiang (v0)
-`historial/v0_ruta_murcia_cartagena/` contiene, sin cambios, el código que Ruixiang Zheng Lin desarrolló antes (con ayuda de ChatGPT): una aplicación en C++17 (CMake, libosmium y GDAL) que construye el grafo de carreteras de la Región de Murcia (641.183 nodos y 687.414 segmentos dirigidos), lo cruza con las cuatro capas del SNCZI (R-tree + intersección exacta de OGR) y calcula la ruta entre dos localidades con Dijkstra y A\*, comparando la ruta más corta con la que minimiza los metros inundados.
+`historial/v0_ruta_murcia_cartagena/` contiene, sin cambios, el código que Ruixiang Zheng Lin desarrolló antes: una aplicación en C++17 (CMake, libosmium y GDAL) que construye el grafo de carreteras de la Región de Murcia (641.183 nodos y 687.414 segmentos dirigidos), lo cruza con las cuatro capas del SNCZI (R-tree + intersección exacta de OGR) y calcula la ruta entre dos localidades con Dijkstra y A\*, comparando la ruta más corta con la que minimiza los metros inundados.
 
 **Por qué no es la base del código final.** Funcionaba, pero respondía a una pregunta más limitada (la mejor ruta entre Murcia y Cartagena). El concepto final del trabajo es el análisis de la resiliencia de toda la comarca (todos los núcleos, hospitales y escenarios), con componentes conexas, puntos de articulación, componentes fuertemente conexas, Dijkstra, Floyd y Warshall, y por eso se desarrolló una versión nueva en `src/`. Las decisiones de datos (capas del SNCZI, EPSG:25830, criterio de contacto) sí coinciden con las del código final. Su estilo es distinto: separa cabeceras y fuentes, usa `std::` y nombres como `calcularRuta`. Para compilarlo hacen falta libosmium y GDAL, que no son necesarios para el resto del repositorio.

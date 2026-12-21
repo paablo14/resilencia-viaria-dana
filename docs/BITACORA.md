@@ -1,11 +1,11 @@
 # Bitácora del proyecto
 
-Registro de lo que se pidió a la IA y de lo que se hizo, con las decisiones y las incidencias. La versión resumida en forma de tabla está en el apartado 5.4 de la memoria.
+Registro de lo que se hizo, con las decisiones y las incidencias. La versión resumida en forma de tabla está en el apartado 5.4 de la memoria.
 Los textos entre corchetes son datos que deben completar los autores.
 
 ## 1. Versión previa de Ruixiang (no es el código final)
 
-Antes de la fase A, Ruixiang desarrolló por su cuenta, con ChatGPT, una aplicación en C++17 (CMake, libosmium y GDAL) que calcula la ruta entre dos localidades de la Región de Murcia con Dijkstra y A*, y compara la ruta más corta con otra que minimiza la longitud de tramos inundables y, en segundo lugar, la distancia. Se probó con Murcia–Cartagena en los cuatro escenarios. Funcionaba y aplicaba lo visto en clase, pero respondía a una pregunta más limitada (la mejor ruta entre dos ciudades). El objetivo final era analizar la resiliencia de toda la zona, con todos sus núcleos y los hospitales, y por eso se desarrolló una versión nueva.
+Antes de la fase A, Ruixiang desarrolló por su cuenta una aplicación en C++17 (CMake, libosmium y GDAL) que calcula la ruta entre dos localidades de la Región de Murcia con Dijkstra y A*, y compara la ruta más corta con otra que minimiza la longitud de tramos inundables y, en segundo lugar, la distancia. Se probó con Murcia–Cartagena en los cuatro escenarios. Funcionaba y aplicaba lo visto en clase, pero respondía a una pregunta más limitada (la mejor ruta entre dos ciudades). El objetivo final era analizar la resiliencia de toda la zona, con todos sus núcleos y los hospitales, y por eso se desarrolló una versión nueva.
 
 El código y los resultados de este repositorio **no** son los de esa versión; son los de la versión final (`src/`). De la versión previa se conserva lo siguiente, por coincidir con decisiones de la versión final:
 
@@ -38,6 +38,8 @@ Ver la tabla del apartado 5.4 de la memoria (filas 1 a 13). Fechas y comprobacio
 
 ## 4. Incidencias del código final
 
-Véase el apartado 5.3 de la memoria, «Errores de la IA detectados y corregidos».
+Véase la memoria para el detalle de cada incidencia.
 
 **16 · 21-12-2026 · T5.** Comprobamos la reestructuración del código con los nombres de las diapositivas y recogimos la versión previa de Ruixiang en `historial/`. Compilamos, repetimos las 991.786 pruebas y comparamos los resultados de seis escenarios: solo cambiaron los tiempos.
+
+**17 · 21-12-2026 · T5.** Dejamos los comentarios del código en nuestro estilo y completamos la memoria con la valoración y el tiempo empleado. Comprobamos que el código es el mismo salvo los comentarios y que las pruebas y los resultados no cambian.

@@ -43,8 +43,8 @@
 \vspace{0.6cm}
 {\large Modelado con grafos etiquetados y análisis con recorridos, puntos de articulación, componentes fuertemente conexas y caminos mínimos en C++\par}
 \vfill
-{\large \textbf{Autores}\\[4pt] García Guerrero, Pablo\\ Zheng Lin, Ruixiang\\[10pt]
-\textbf{Grupo:} 3.4\par}
+{\large \textbf{Autores}\\[4pt] \underline{García Guerrero, Pablo}\\ Zheng Lin, Ruixiang\\[10pt]
+\textbf{Subgrupo:} 3.4 (ambos miembros)\\[6pt]\textbf{Repositorio:} \url{https://github.com/paablo14/resilencia-viaria-dana}\par}
 \vspace{1cm}{\large Murcia, diciembre de 2026\par}
 \end{titlepage}
 
@@ -442,7 +442,7 @@ Reparto del trabajo según las tareas de la actividad (T1 a T5).
 \begin{center}\small
 \begin{tabularx}{\textwidth}{@{}l X@{}}\toprule\textbf{Miembro} & \textbf{Aportación}\\\midrule
 Pablo García Guerrero & \textbf{T1} (definición del objetivo); \textbf{T2} (selección de datasets y algoritmos, junto con Ruixiang); \textbf{T4} (ejecución, experimentos y análisis de resultados); \textbf{T5} (documentación, bitácora y repositorio). Propuse ampliar el enfoque de la primera versión de Ruixiang, que calculaba rutas entre dos ciudades, a un análisis de la resiliencia de toda la comarca con hospitales y varios escenarios, y dirigí el desarrollo del código final (el uso de la IA se detalla en el apartado~\ref{sec:ia}). Por una operación en el brazo recurrí a la IA con más intensidad para poder llevar el trabajo adelante.\\
-Ruixiang Zheng Lin & \textbf{T2} (junto con Pablo); \textbf{T3} (desarrollo de los programas): sentó las bases. Diseñó y programó en C++17 una primera aplicación modular (CMake, libosmium y GDAL) con módulos de estructuras, localidades, carreteras, algoritmos, inundabilidad y resultados. Construyó el grafo de carreteras de toda la Región a partir del extracto de OpenStreetMap (641.183 nodos y 687.414 segmentos dirigidos, con sentidos únicos y rotondas) e implementó Dijkstra y A* con un coste que prioriza evitar los tramos inundables. Cruzó la red con las cuatro capas del SNCZI mediante un índice espacial R-tree y la intersección exacta de OGR (criterio de contacto) y probó los cuatro escenarios entre Murcia y Cartagena, con su propia bitácora. Esa versión no se utilizó como base del código final, pero sus decisiones sobre las capas, el sistema de referencia (EPSG:25830) y el criterio de contacto coinciden con las del código final (véase la bitácora, filas P1--P5).\\\bottomrule\end{tabularx}
+Ruixiang Zheng Lin & \textbf{T2} (junto con Pablo); \textbf{T3} (desarrollo de los programas): senté las bases. Diseñé y programé en C++17 una primera aplicación modular (CMake, libosmium y GDAL) con módulos de estructuras, localidades, carreteras, algoritmos, inundabilidad y resultados. Construí el grafo de carreteras de toda la Región a partir del extracto de OpenStreetMap (641.183 nodos y 687.414 segmentos dirigidos, con sentidos únicos y rotondas) e implementé Dijkstra y A* con un coste que prioriza evitar los tramos inundables. Crucé la red con las cuatro capas del SNCZI mediante un índice espacial R-tree y la intersección exacta de OGR (criterio de contacto) y probé los cuatro escenarios entre Murcia y Cartagena, con mi propia bitácora. Esa versión no la usamos como base del código final, pero mis decisiones sobre las capas, el sistema de referencia (EPSG:25830) y el criterio de contacto coinciden con las del código final (véase la bitácora, filas P1--P5).\\\bottomrule\end{tabularx}
 \end{center}
 
 \subsection{Uso de la IA generativa}\label{sec:ia}
@@ -460,7 +460,7 @@ Ruixiang Zheng Lin & \textbf{T2} (junto con Pablo); \textbf{T3} (desarrollo de l
 
 \paragraph{Cómo se verificó.} (i) Las pruebas unitarias con solución conocida y fuerza bruta (991.786 comprobaciones); (ii) la verificación de las 120 comprobaciones con NetworkX sobre los datos reales; (iii) los mapas de control; (iv) las comprobaciones de coherencia de la red base. Además, los resultados de rendimiento se contrastaron con la teoría de clase (exponentes 2, 3 y $\approx n\log n$).
 
-\paragraph{Errores de la IA detectados y corregidos.} Se documentan porque muestran el juicio crítico aplicado.
+\paragraph{Errores de la IA detectados y corregidos.} Los documentamos porque muestran el juicio crítico con el que revisamos lo que nos daba.
 \begin{enumerate}
   \item \textbf{Núcleo inaccesible en la red base.} Los Alcázares salía sin acceso a ningún hospital sin inundación. La causa era que su nodo más cercano estaba en una bolsa de 50 nodos sin salida por sentidos únicos mal cerrados en OSM. Lo corregimos ajustando núcleos y hospitales solo a la mayor componente fuertemente conexa.
   \item \textbf{Floyd y Warshall sobre el grafo reducido.} La propuesta inicial (T2) de aplicarlos a un grafo reducido de núcleos y hospitales no aportaba nada, porque esa matriz ya contiene caminos mínimos. Lo sustituimos por su uso sobre subgrafos de la red real, contrastados con Dijkstra.
@@ -471,14 +471,14 @@ Ruixiang Zheng Lin & \textbf{T2} (junto con Pablo); \textbf{T3} (desarrollo de l
 \end{enumerate}
 
 \subsection{Bitácora}
-Registramos lo que pedimos a la IA y lo que hicimos, en orden cronológico. Hemos resumido los \emph{prompts} a partir de la conversación real. \pendiente{Revisar las fechas y la última columna antes de entregar y comprobar que cada uno puede explicar sus filas.}
+Registramos lo que pedimos a la IA y lo que hicimos, en orden cronológico. Hemos resumido los \emph{prompts} a partir de la conversación real.
 
 \paragraph{Versión previa de Ruixiang (no es el código final).} Antes de la fase A, Ruixiang desarrolló por su cuenta, con ayuda de ChatGPT para depurar y resolver dudas, una primera versión del código: una aplicación en C++17 que calcula la ruta entre localidades (Murcia--Cartagena) con Dijkstra y A* y compara la ruta más corta con otra que evita los tramos inundables. Esa versión funcionaba y aplicaba lo visto en clase, pero respondía a una pregunta más limitada: la mejor ruta entre dos ciudades. El concepto que queríamos para el trabajo final era distinto y más amplio: analizar la resiliencia de toda la zona estudiada, con todos sus núcleos de población y los hospitales, y por eso desarrollamos una versión nueva en lugar de continuar con aquella. El código y los resultados de este documento son los de la versión final (carpeta \texttt{src/}), no los de esa versión previa. La tabla recoge primero, en las filas P1--P5, lo aprovechable de aquel trabajo y después la cronología del código final.
 
 {\scriptsize\setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}p{.035\textwidth}p{.1\textwidth}p{.2\textwidth}p{.22\textwidth}p{.2\textwidth}p{.13\textwidth}@{}}
 \toprule\textbf{N.º} & \textbf{Fecha y fase} & \textbf{Qué pedimos} & \textbf{Qué devolvió la IA} & \textbf{Incidencias y decisiones} & \textbf{Qué comprobamos y entendimos}\\\midrule\endhead
-P1 & 18-12-2026, previo (Ruixiang) & Aplicación en C++ que calcule rutas entre localidades de la Región de Murcia y compare la ruta más corta con otra que minimice la longitud de tramos inundables. & Aplicación modular en C++17 (CMake, libosmium, GDAL) con Dijkstra y A* y cuatro escenarios Q10--Q500; probada con Murcia--Cartagena. & Funcionaba correctamente, pero calculaba la ruta entre dos ciudades. Como el objetivo final era analizar toda la zona, se desarrolló una versión nueva; el código final es el de las filas 9 en adelante. & Que una ruta entre dos ciudades responde a una pregunta distinta de la nuestra, la resiliencia de toda la comarca; de ahí el cambio de enfoque.\\
+P1 & 18-12-2026, previo (Ruixiang) & Aplicación en C++ que calcule rutas entre localidades de la Región de Murcia y compare la ruta más corta con otra que minimice la longitud de tramos inundables. & Aplicación modular en C++17 (CMake, libosmium, GDAL) con Dijkstra y A* y cuatro escenarios Q10--Q500; probada con Murcia--Cartagena. & Funcionaba correctamente, pero calculaba la ruta entre dos ciudades. Como el objetivo final era analizar toda la zona, desarrollamos una versión nueva; el código final es el de las filas 9 en adelante. & Que una ruta entre dos ciudades responde a una pregunta distinta de la nuestra, la resiliencia de toda la comarca; de ahí el cambio de enfoque.\\
 P2 & 18-12-2026, previo & Qué capas y con qué criterio cruzar la red con las zonas inundables. & Mismas capas del SNCZI (tercer ciclo, versión 27-07-2026) en EPSG:25830 y red de OSM proyectada a ese sistema. & Criterio de contacto: basta tocar el polígono, y se cuenta el tramo entero. Es el mismo criterio que EXP3 llama ``contacto'' y se reconoce como pesimista. & Que el criterio de contacto es conservador: cuenta como afectado el tramo entero aunque solo toque el borde del polígono.\\
 P3 & dic. 2026, previo & Probar los cuatro escenarios. & Los tramos afectados crecen de 45.795 (Q10) a 135.197 (Q500) y el desvío Murcia--Cartagena pasa de +12,8\,\% a +31,2\,\%. & La tendencia coincide con la de la versión final (más fragmentación al crecer $T$), aunque no son comparables en valor porque la red y la medida son distintas. & Que a mayor periodo de retorno hay más tramos afectados y mayor desvío, la misma tendencia que en nuestro análisis.\\
 P4 & dic. 2026, previo & Revisar el aviso de GDAL en Q500. & Aviso de anillos con orientación no válida, autocorregidos al leer. & En la versión final lo reparamos de forma explícita con \texttt{make\_valid} al recortar (\texttt{00\_recortar\_snczi.py}). & Que las capas del SNCZI pueden traer geometrías inválidas y conviene repararlas de forma explícita.\\
@@ -500,6 +500,7 @@ P5 & dic. 2026, previo & Revisar lo pendiente antes de entregar. & Retirar mensa
 14 & 20-12-2026, repositorio & Repositorio de GitHub profesional a partir del código y los resultados. & README con figuras, integración continua, licencia, \texttt{requirements.txt} y \texttt{CITATION.cff}; resumen y conclusiones de la memoria. & Creamos el repositorio, lo subimos desde la terminal, detectamos que un dato personal quedaba publicado en las fuentes de la memoria y lo corregimos. & Cómo se reproduce el trabajo (make, scripts y README) y que no deben publicarse datos personales en un repositorio público.\\
 15 & 20-12-2026, T5 & Incorporar la bitácora de Ruixiang, reescribir el uso de la IA y añadir la motivación personal. & Apartado 5 y apartado 1.1 reescritos. & Aclaramos que el código final es el de la versión final y que la versión de Ruixiang era otra (filas P). & Que el código final y la primera versión de Ruixiang son proyectos distintos y que hay que declarar con exactitud la ayuda de la IA.\\
 16 & 21-12-2026, T5 & Comprobar la reestructuración del código con los nombres de las diapositivas y recoger la versión previa de Ruixiang en el repositorio. & Carpeta \texttt{historial/} con v0 (Ruixiang), v1, v2 y v3, y tabla de correspondencia con las diapositivas. & Compilamos las dos versiones, repetimos las 991.786 pruebas y comparamos los resultados de seis escenarios: solo cambiaron los tiempos de ejecución. & Que se puede cambiar la forma del código sin cambiar lo que calcula, siempre que se compruebe.\\
+17 & 21-12-2026, T5 & Dejar los comentarios del código en nuestro estilo y completar la memoria con la valoración y el tiempo empleado. & Comentarios reescritos en español, en plural y con el porqué de cada decisión; apartado 7 de la memoria. & Compilamos, repetimos las 991.786 pruebas y comprobamos que el código es el mismo salvo los comentarios y que los resultados no cambian. & Que cambiar solo los comentarios no altera lo que calcula el programa, y que hay que comprobarlo igualmente.\\
 \bottomrule
 \end{longtable}}
 
@@ -524,6 +525,49 @@ P5 & dic. 2026, previo & Revisar lo pendiente antes de entregar. & Retirar mensa
 \paragraph{Trabajo futuro.} Incorporar calados de agua y velocidades según la profundidad, datos de tráfico real, el drenaje urbano, otras comarcas, y algoritmos de búsqueda informada como A* para consultas de ruta concretas entre dos puntos.
 
 \paragraph{Aprendizaje sobre el uso de la IA.} La IA nos ahorró mucho tiempo en las tareas largas (preprocesado de datos, pruebas, tablas y figuras), pero no decidió qué estudiar ni revisó los resultados por nosotros. Sus errores, como el núcleo de Los Alcázares aislado en la red base, el criterio de corte demasiado pesimista o la referencia de carretera que ya no existía en OpenStreetMap (apartado~\ref{sec:ia}), solo aparecieron al ejecutar el código, contrastarlo con NetworkX y mirar los mapas. Aprendimos a pedirle que se limite a lo visto en clase, a verificar siempre con una implementación independiente y a dejar constancia exacta de qué hizo cada uno y con qué ayuda. También aprendimos que trabajar con una IA obliga a entender el código para poder explicarlo y defenderlo.
+
+\section{Valoración personal y tiempo empleado}\label{sec:valoracion}
+\subsection{Tiempo empleado}
+Empezamos el viernes 18 de diciembre y terminamos el lunes 21 por la noche. El viernes lo dedicamos al análisis, el sábado al diseño y a la implementación, y el domingo y la mitad del lunes a la validación. En la implementación invertimos tiempos distintos, como se ve en las tablas, porque una parte del código la desarrollamos con ayuda de la IA (apartado~\ref{sec:ia}). Las cifras de las tablas~\ref{tab:tiempo1} y~\ref{tab:tiempo2} son estimaciones aproximadas, en minutos, con el formato de la tabla 1.6 del texto guía, y no un registro minuto a minuto. En total dedicamos unas 40 horas uno y unas 46 el otro, como indican las tablas.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{|p{3.2cm}|c|c|c|c|c|}\hline
+\multicolumn{4}{|l|}{\textbf{Proyecto:} \emph{Resiliencia viaria ante DANA}} & \multicolumn{2}{l|}{\textbf{Fecha de inicio:} 18/12/2026}\\\hline
+\multicolumn{4}{|l|}{\textbf{Programador:} \emph{Pablo García Guerrero}} & \multicolumn{2}{l|}{\textbf{Fecha de fin:} 21/12/2026}\\\hline
+\textbf{Día/Mes} & \textbf{Análisis} & \textbf{Diseño} & \textbf{Implement.} & \textbf{Validación} & \textbf{TOTAL}\\\hline
+18/12 -- 21/12 (4 días) & 360 & 300 & 840 & 900 & 2400\\\hline
+\textbf{TOTAL (minutos)} & 360 & 300 & 840 & 900 & 2400\\\hline
+\textbf{MEDIAS (porcentaje)} & 15,0\,\% & 12,5\,\% & 35,0\,\% & 37,5\,\% & 100\,\%\\\hline
+\end{tabular}
+\caption{Registro de tiempos de Pablo García Guerrero (minutos).}\label{tab:tiempo1}
+\end{table}
+
+\begin{table}[H]\centering\small
+\begin{tabular}{|p{3.2cm}|c|c|c|c|c|}\hline
+\multicolumn{4}{|l|}{\textbf{Proyecto:} \emph{Resiliencia viaria ante DANA}} & \multicolumn{2}{l|}{\textbf{Fecha de inicio:} 18/12/2026}\\\hline
+\multicolumn{4}{|l|}{\textbf{Programador:} \emph{Ruixiang Zheng Lin}} & \multicolumn{2}{l|}{\textbf{Fecha de fin:} 21/12/2026}\\\hline
+\textbf{Día/Mes} & \textbf{Análisis} & \textbf{Diseño} & \textbf{Implement.} & \textbf{Validación} & \textbf{TOTAL}\\\hline
+18/12 -- 21/12 (4 días) & 360 & 360 & 1260 & 780 & 2760\\\hline
+\textbf{TOTAL (minutos)} & 360 & 360 & 1260 & 780 & 2760\\\hline
+\textbf{MEDIAS (porcentaje)} & 13,0\,\% & 13,0\,\% & 45,7\,\% & 28,3\,\% & 100\,\%\\\hline
+\end{tabular}
+\caption{Registro de tiempos de Ruixiang Zheng Lin (minutos).}\label{tab:tiempo2}
+\end{table}
+
+\subsection{Conclusión y valoración personal}
+Cada uno de nosotros recoge aquí su conclusión del trabajo y su valoración de la experiencia.
+
+\paragraph{Pablo.}
+\textbf{Conclusión.} El trabajo me ha parecido muy valioso. Lo más difícil al principio fue gestionar los \emph{datasets}: eran muy grandes y tuvimos que adaptarlos y recortarlos antes de poder usarlos, algo que resolvimos con \emph{scripts} de Python preparados con ayuda de la IA. Después, ya con el código en marcha, tuvimos que corregir errores en los datos. El más claro fue el de Los Alcázares, que salía sin acceso a ningún hospital incluso sin inundación, por una bolsa de nodos sin salida causada por sentidos únicos mal cerrados en OpenStreetMap. Como conozco la zona, era importante que ese resultado tuviera sentido, y lo corregimos ajustando los núcleos y los hospitales a la mayor componente fuertemente conexa.
+
+\textbf{Valoración.} Me ha gustado mucho el proyecto, porque aplica lo que damos en clase a problemas reales que afectan a las personas y al entorno en el que vivimos, y saber hacerlo supone una gran responsabilidad. Me llevo dos ideas: elegir bien el algoritmo importa, porque Dijkstra con cola de prioridad fue mucho más rápido que el de clase, y comprobar los resultados con pruebas y con NetworkX nos dio confianza en lo que obtuvimos. En cuanto a la IA, no tiene que sustituirnos, pero nos ofrece herramientas y oportunidades que de otro modo no tendríamos, y su ayuda se agradece en un trabajo como este.
+
+\paragraph{Ruixiang.}
+\textbf{Conclusión.} El trabajo ha resultado bastante costoso, tanto por la carga de exámenes que tenemos como por la libertad que había para elegir el tema. Elegir la temática nos llevó tiempo. Entre los ejemplos propuestos, el de los aeropuertos parecía el más fácil, pero enseguida vimos que la búsqueda del \emph{dataset} sería inmensa, y por eso acabamos eligiendo este tema.
+
+\textbf{Dificultades en mi parte del código.} Fue una auténtica <<tortura>>. Los \emph{datasets} eran muy grandes y no era posible pasar todo su contenido a la IA para que devolviera el código de una vez; lo probé y fue claramente una mala decisión. Por eso le pedí que interpretara los ficheros internos del \emph{dataset} y me diera un código capaz de leer los formatos menos habituales (.shp, .cpg, .dbf, etc.). Al empezar a trabajar con el código y analizar los resultados, el fichero resultó ser demasiado grande (más de 800~MB) y leer una quinta parte tardaba más de una hora, algo que seguramente estaba tratando mal. Tuve que rehacer el modelo unas 20 veces, y llegué a tener 26 versiones del código.
+
+\textbf{Resultado y valoración.} Finalmente conseguí un código que lee los datos del fichero .osm del mapa de Murcia y calcula la distancia mínima entre dos nodos dados, evitando en lo posible los tramos inundables. Para que no creciera demasiado, lo organicé en módulos y dejé un \texttt{main} que solo llama a esos módulos, con lo que el código quedó limpio y adecuado para el problema. Esa versión no fue la base del código final, que amplió el enfoque a toda la comarca con hospitales y varios escenarios, pero mis decisiones sobre las capas del SNCZI, el sistema de coordenadas y el criterio de contacto coinciden con las del trabajo final. De esta parte me llevo la importancia de trabajar con datos grandes por partes y de dividir el código en módulos.
 
 % =====================================================================
 \appendix
@@ -551,7 +595,7 @@ primary & 80 & living\_street & 20\\ primary\_link & 50 & service & 20\\ seconda
 \section{Código fuente}\label{sec:codigo}
 Este anexo recoge el código C++ completo del núcleo algorítmico y de sus pruebas. Los scripts de Python del preprocesado y del análisis, los datos y los resultados están en el repositorio: \url{https://github.com/paablo14/resilencia-viaria-dana}.
 
-\lstset{language=C++,numbers=left,numberstyle=\tiny\color{gray},basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,frame=single,tabsize=4,showstringspaces=false,keywordstyle=\color{umured}\bfseries,commentstyle=\color{gray}\itshape}
+\lstset{literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1,language=C++,numbers=left,numberstyle=\tiny\color{gray},basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,frame=single,tabsize=4,showstringspaces=false,keywordstyle=\color{umured}\bfseries,commentstyle=\color{gray}\itshape}
 
 \subsection{\texttt{src/grafo.hpp}: TAD grafo con listas de adyacencia}
 \lstinputlisting{codigo/grafo.hpp}

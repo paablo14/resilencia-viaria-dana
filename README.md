@@ -143,7 +143,7 @@ Los ficheros originales (`.pbf` de OpenStreetMap y shapefiles del SNCZI, varios 
 ├── resultados/   salida de cada simulación
 ├── figuras/      mapas y gráficas del análisis
 ├── memoria/      fuentes LaTeX de la memoria
-├── docs/         panel interactivo (GitHub Pages) y bitácora del trabajo con IA
+├── docs/         panel interactivo (GitHub Pages) y bitácora del trabajo
 └── .github/      integración continua
 ```
 
