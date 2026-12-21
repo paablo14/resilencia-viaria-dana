@@ -1,0 +1,37 @@
+{
+  "aristas_totales": 54057,
+  "escenarios": {
+    "T10": {
+      "aristas_cortadas": 10591,
+      "pct_aristas": 19.59,
+      "km_cortados": 1243.5,
+      "de_las_cuales_puente": 131,
+      "de_las_cuales_tunel": 12,
+      "segundos": 4.0
+    },
+    "T50": {
+      "aristas_cortadas": 16017,
+      "pct_aristas": 29.63,
+      "km_cortados": 1782.8,
+      "de_las_cuales_puente": 170,
+      "de_las_cuales_tunel": 13,
+      "segundos": 8.2
+    },
+    "T100": {
+      "aristas_cortadas": 18499,
+      "pct_aristas": 34.22,
+      "km_cortados": 2008.7,
+      "de_las_cuales_puente": 186,
+      "de_las_cuales_tunel": 16,
+      "segundos": 4.8
+    },
+    "T500": {
+      "aristas_cortadas": 22167,
+      "pct_aristas": 41.01,
+      "km_cortados": 2317.8,
+      "de_las_cuales_puente": 219,
+      "de_las_cuales_tunel": 18,
+      "segundos": 5.0
+    }
+  }
+}

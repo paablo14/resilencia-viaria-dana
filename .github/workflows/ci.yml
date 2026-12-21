@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: make
+      - name: Pruebas unitarias (grafos a mano y fuerza bruta)
+        run: make test
+      - name: Ejecutar un escenario de ejemplo
+        run: |
+          ./aed_grafos --escenario T100 --umbral 0.5 --factor 4 --salida /tmp/salida
+          test -s /tmp/salida/*/resumen.csv

@@ -1,0 +1,19 @@
+{
+  "nodos": 38595,
+  "aristas": 54057,
+  "aristas_sentido_unico": 19923,
+  "aristas_puente": 603,
+  "aristas_tunel": 77,
+  "longitud_total_km": 5546.2,
+  "componentes_en_bruto": 68,
+  "componentes_fuertes": 166,
+  "nodos_mayor_scc": 38351,
+  "hospitales_candidatos": 9,
+  "nucleos": 84,
+  "bbox_wgs84": [
+    -1.25,
+    37.5,
+    -0.65,
+    37.9
+  ]
+}

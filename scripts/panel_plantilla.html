@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resiliencia viaria del Mar Menor ante DANA</title>
+<meta name="claude:search" content="Panel de resultados de un proyecto de grafos sobre la red de carreteras del Mar Menor y el Campo de Cartagena. Muestra mapas por escenario de inundación, gráficas del acceso a hospitales y el estado de las fases del proyecto. Parecido a un cuadro de mandos con mapas.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f4;--card:#fff;--fg:#14232b;--mut:#5a6a72;--line:#d5dde1;--red:#c8342b;--blue:#3b8ea5;--green:#2e8b57;--amb:#b7791f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1f;--card:#16252c;--fg:#e6eef1;--mut:#93a4ac;--line:#294048;--red:#ee6a60;--blue:#63b4cb;--green:#5fbf8a;--amb:#e0a84b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1a1f;--card:#16252c;--fg:#e6eef1;--mut:#93a4ac;--line:#294048;--red:#ee6a60;--blue:#63b4cb;--green:#5fbf8a;--amb:#e0a84b;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 56px}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:0 0 8px;font-weight:600;letter-spacing:-.01em}
+h2{font-size:1.2rem;margin:38px 0 12px;font-weight:600}
+.sub{color:var(--mut);max-width:62ch;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{font:inherit;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tabs button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.mapa{background:#f4f7f8;border-radius:8px;overflow:hidden}.mapa img{display:block;width:100%;height:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.stats div{border-left:3px solid var(--line);padding:2px 10px}.stats b{display:block;font-size:1.35rem;font-weight:600}.stats span{color:var(--mut);font-size:.85rem}
+.leyenda{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--mut);font-size:.85rem;margin-top:10px}
+.leyenda i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card h3{margin:0 0 2px;font-size:1rem;font-weight:600}.card p{margin:0 0 12px;color:var(--mut);font-size:.88rem}
+.fila{display:grid;grid-template-columns:54px 1fr 50px;align-items:center;gap:8px;margin:6px 0;font-size:.9rem}
+.barra{height:14px;background:var(--line);border-radius:3px;overflow:hidden;position:relative}.barra b{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.fila em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.aviso{border-left:4px solid var(--amb);padding:10px 14px;margin-top:16px;background:var(--card);border-radius:0 8px 8px 0}
+ol.fases{list-style:none;margin:0;padding:0}ol.fases li{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+ol.fases li:last-child{border:0}.chip{font-size:.8rem;padding:1px 10px;border-radius:999px;border:1px solid currentColor;align-self:center}
+.hecha{color:var(--green)}.sig{color:var(--amb)}.pend{color:var(--mut)}
+</style></head><body><main>
+<h1>Red viaria del Mar Menor y el Campo de Cartagena ante inundaciones</h1>
+<p class="sub">Qué pasa con el acceso a los hospitales cuando las lluvias torrenciales cortan carreteras. Resultados de la simulación sobre 38.595 cruces y 54.057 tramos.</p>
+
+<h2>Mapa por escenario</h2>
+<div class="card">
+ <div class="tabs" role="tablist" id="tabs"></div>
+ <div class="mapa"><img id="img" alt="Mapa de la red viaria con los tramos cortados del escenario seleccionado"></div>
+ <div class="leyenda">
+  <span><i style="background:#c8342b"></i>Tramo cortado</span><span><i style="background:#7fb7cf"></i>Zona inundable</span>
+  <span><i style="background:#2e8b57;border-radius:50%"></i>Núcleo con acceso</span><span><b>✕</b> Núcleo sin acceso</span><span><b style="color:#d9a400">★</b> Hospital</span>
+ </div>
+ <div class="stats" id="stats"></div>
+</div>
+<div class="aviso"><b>Cómo leerlo.</b> Aquí un tramo se corta entero si toca una zona inundable. Es el criterio más pesimista, por eso en T=500 ningún núcleo llega a un hospital. Las gráficas de abajo muestran la alternativa más realista: vías inundadas que siguen transitables, pero más lentas.</div>
+
+<h2>Efecto de cada escenario</h2>
+<div class="grid">
+ <div class="card"><h3>Red cortada</h3><p>Porcentaje de tramos que tocan una zona inundable.</p><div id="g1"></div></div>
+ <div class="card"><h3>Núcleos sin acceso al hospital</h3><p>De 84 núcleos de población, con corte total.</p><div id="g2"></div></div>
+ <div class="card"><h3>Tiempo hasta el hospital</h3><p>Mediana en minutos, con vías inundadas cuatro veces más lentas.</p><div id="g3"></div></div>
+</div>
+
+<h2>Estado del proyecto</h2>
+<div class="card"><ol class="fases">
+ <li><span>Datos y construcción del grafo</span><span class="chip hecha">Hecha</span></li>
+ <li><span>Núcleo en C++ (grafo y algoritmos) con pruebas</span><span class="chip hecha">Hecha</span></li>
+ <li><span>Contraste del C++ con NetworkX sobre los datos reales</span><span class="chip sig">Siguiente</span></li>
+ <li><span>Experimentos: criterio de corte, sensibilidad y validación con eventos reales</span><span class="chip pend">Pendiente</span></li>
+ <li><span>Memoria en LaTeX y bitácora</span><span class="chip pend">Pendiente</span></li>
+</ol></div>
+
+<script>
+/*DATA*/
+const N={base:"Sin inundación",T10:"T=10 años",T50:"T=50 años",T100:"T=100 años",T500:"T=500 años"};
+const f1=v=>v.toLocaleString("es-ES",{maximumFractionDigits:1});
+const tabs=document.getElementById("tabs"),img=document.getElementById("img"),stats=document.getElementById("stats");
+function sel(k){
+  [...tabs.children].forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k));
+  const d=D[k];img.src=d.img;
+  const items=[[f1(d.cort)+" %","de los tramos cortados"],[f1(d.fuera)+" %","de los cruces fuera de la red principal"],[d.sin+" de 84","núcleos sin acceso"],[d.med==null?"—":f1(d.med)+" min","mediana hasta el hospital"]];
+  stats.innerHTML=items.map(i=>"<div><b>"+i[0]+"</b><span>"+i[1]+"</span></div>").join("");
+}
+Object.keys(N).forEach(k=>{const b=document.createElement("button");b.textContent=N[k];b.dataset.k=k;b.setAttribute("role","tab");b.onclick=()=>sel(k);tabs.appendChild(b)});
+function barras(id,filas,max,col,fmt){
+  document.getElementById(id).innerHTML=filas.map(f=>'<div class="fila"><span>'+f[0]+'</span><div class="barra"><b style="width:'+(100*f[1]/max)+'%;background:'+col+'"></b></div><em>'+fmt(f[1])+'</em></div>').join("");
+}
+const ks=["T10","T50","T100","T500"];
+barras("g1",ks.map(k=>[N[k].replace(" años",""),D[k].cort]),100,"var(--red)",v=>f1(v)+"%");
+barras("g2",ks.map(k=>[N[k].replace(" años",""),D[k].sin]),84,"var(--blue)",v=>v);
+barras("g3",[["Base",PEN.base.med],["T=10",PEN.T10.med],["T=100",PEN.T100.med],["T=500",PEN.T500.med]],25,"var(--green)",v=>f1(v)+" min");
+sel("T100");
+</script></main></body></html>

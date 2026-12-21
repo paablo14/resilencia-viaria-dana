@@ -1,0 +1,16 @@
+aed_grafos
+test_algoritmos
+*.o
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+__pycache__/
+# Datos originales pesados (ver datasets/FUENTES.md para descargarlos)
+*.pbf
+*.zip
+*.shp

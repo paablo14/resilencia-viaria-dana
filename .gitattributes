@@ -1,0 +1,4 @@
+* text=auto
+*.png binary
+*.gpkg binary
+*.pdf binary

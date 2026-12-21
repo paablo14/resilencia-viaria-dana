@@ -1,0 +1,85 @@
+nucleo,tipo,poblacion,nodo,hospital_mas_cercano,coste,accesible
+"Albujón",neighbourhood,2167.0,12812,Hospital General Universitario Santa Lucia,770.3,1
+"Algameca Chica",suburb,-1.0,12214,Hospital General Universitario Santa Lucia,438.0,1
+"Alumbres",neighbourhood,2053.0,26869,Hospital General Universitario Santa Lucia,381.0,1
+"Avileses",neighbourhood,1120.0,2280,Hospital General Universitario Los Arcos del Mar Menor,557.5,1
+"Balsapintada",neighbourhood,1305.0,34286,Hospital General Universitario Santa Lucia,1081.2,1
+"Balsicas",neighbourhood,3551.0,14768,Hospital General Universitario Los Arcos del Mar Menor,655.1,1
+"Barriada Cuatro Santos",neighbourhood,2710.0,2331,Hospital General Universitario Santa Lucia,406.6,1
+"Barriada Hispanoamérica",neighbourhood,3920.0,11825,Hospital General Universitario Santa Lucia,508.2,1
+"Barriada San Cristóbal",neighbourhood,2351.0,9890,Hospital General Universitario Santa Lucia,589.3,1
+"Barriada San Ginés",neighbourhood,5006.0,29041,Hospital General Universitario Santa Lucia,232.5,1
+"Barriada Virgen de la Caridad",neighbourhood,2804.0,8210,Hospital General Universitario Santa Lucia,286.6,1
+"Barriada de Villalba",neighbourhood,1142.0,10508,Hospital General Universitario Santa Lucia,458.2,1
+"Barrio de Peral",neighbourhood,16156.0,4157,Hospital General Universitario Santa Lucia,395.1,1
+"Barrio de la Concepción",neighbourhood,4007.0,8973,Hospital General Universitario Santa Lucia,344.2,1
+"Cabo de Palos",neighbourhood,1052.0,27454,Hospital General Universitario Santa Lucia,1195.7,1
+"Canteras",neighbourhood,2631.0,10208,Hospital General Universitario Santa Lucia,671.1,1
+"Casco Antiguo",neighbourhood,41520.0,3917,Hospital General Universitario Santa Lucia,248.7,1
+"Corvera",suburb,2299.0,3837,Hospital General Universitario Santa Lucia,1382.1,1
+"Cuatro Vientos",hamlet,-1.0,23745,Hospital General Universitario Santa Lucia,1094.7,1
+"Cuevas de Reyllo",neighbourhood,1013.0,34511,Hospital General Universitario Santa Lucia,1365.4,1
+"Dolores",neighbourhood,2163.0,26256,Hospital General Universitario Los Arcos del Mar Menor,478.5,1
+"El Alamillo",neighbourhood,1245.0,11759,Hospital General Universitario Santa Lucia,1551.9,1
+"El Algar",neighbourhood,5806.0,22196,Hospital General Universitario Santa Lucia,668.8,1
+"El Mirador",neighbourhood,1456.0,14288,Hospital General Universitario Los Arcos del Mar Menor,326.0,1
+"Ensanche",neighbourhood,5801.0,34628,Hospital General Universitario Santa Lucia,304.7,1
+"Fuente Vieja",hamlet,-1.0,25144,Hospital General Universitario Santa Lucia,992.5,1
+"Fuente Álamo",town,9803.0,33799,Hospital General Universitario Santa Lucia,1162.2,1
+"Hacienda del Álamo",hamlet,-1.0,38586,Hospital General Universitario Santa Lucia,1559.6,1
+"La Aljorra",neighbourhood,4673.0,22770,Hospital General Universitario Santa Lucia,768.8,1
+"La Aparecida",neighbourhood,1133.0,11091,Hospital General Universitario Santa Lucia,565.8,1
+"La Loma",neighbourhood,1303.0,4329,Hospital General Universitario Santa Lucia,601.3,1
+"La Manga del Mar Menor",neighbourhood,2451.0,28921,Hospital General Universitario Santa Lucia,1298.5,1
+"La Manga del Mar Menor",neighbourhood,2810.0,26521,Hospital General Universitario Santa Lucia,1733.8,1
+"La Palma",neighbourhood,3904.0,23374,Hospital General Universitario Santa Lucia,671.9,1
+"La Puebla",neighbourhood,1253.0,3404,Hospital General Universitario Los Arcos del Mar Menor,802.1,1
+"La Unión",town,18422.0,8567,Hospital General Universitario Santa Lucia,539.6,1
+"La Vaguada",neighbourhood,2907.0,29690,Hospital General Universitario Santa Lucia,573.7,1
+"La Vereda",neighbourhood,2376.0,9392,Hospital General Universitario Santa Lucia,424.5,1
+"Las Lomas",neighbourhood,1595.0,15417,Hospital General Universitario Santa Lucia,730.5,1
+"Las Lomas del Rame",neighbourhood,1002.0,6817,Hospital General Universitario Los Arcos del Mar Menor,699.7,1
+"Las Palas",neighbourhood,1368.0,16358,Hospital General Universitario Santa Lucia,1193.0,1
+"Llano del Beal",neighbourhood,1289.0,2774,Hospital General Universitario Santa Lucia,807.0,1
+"Lo Ferro",neighbourhood,1028.0,32165,Hospital General Universitario Los Arcos del Mar Menor,864.9,1
+"Lo Pagán",neighbourhood,4753.0,5594,Hospital General Universitario Los Arcos del Mar Menor,580.8,1
+"Lobosillo",neighbourhood,1409.0,12666,Hospital General Universitario Santa Lucia,977.0,1
+"Loma de Abajo",neighbourhood,1057.0,20355,Hospital General Universitario Los Arcos del Mar Menor,524.9,1
+"Los Alcázares",town,13706.0,15935,Hospital General Universitario Los Arcos del Mar Menor,748.3,1
+"Los Antolinos",neighbourhood,1350.0,31879,Hospital General Universitario Los Arcos del Mar Menor,486.9,1
+"Los Arcos",hamlet,-1.0,2111,Hospital General Universitario Santa Lucia,1592.6,1
+"Los Barreros",neighbourhood,7342.0,9427,Hospital General Universitario Santa Lucia,456.5,1
+"Los Belones",neighbourhood,2394.0,19555,Hospital General Universitario Santa Lucia,893.4,1
+"Los Cuarteros",neighbourhood,3093.0,9164,Hospital General Universitario Los Arcos del Mar Menor,618.6,1
+"Los Dolores",neighbourhood,5530.0,10798,Hospital General Universitario Santa Lucia,513.7,1
+"Los Gabatos",neighbourhood,5658.0,9934,Hospital General Universitario Santa Lucia,529.6,1
+"Los Mateos",neighbourhood,1942.0,8465,Hospital General Universitario Santa Lucia,161.6,1
+"Los Narejos",neighbourhood,3118.0,12213,Hospital General Universitario Los Arcos del Mar Menor,547.9,1
+"Los Nietos",neighbourhood,1660.0,27556,Hospital General Universitario Santa Lucia,967.9,1
+"Los Partidarios",hamlet,-1.0,36699,Hospital General Universitario Santa Lucia,372.7,1
+"Los Peñascos",neighbourhood,1638.0,12436,Hospital General Universitario Los Arcos del Mar Menor,574.1,1
+"Los Sotos Nuevos",hamlet,-1.0,32147,Hospital General Universitario Los Arcos del Mar Menor,968.0,1
+"Los Sáez",neighbourhood,1100.0,33052,Hospital General Universitario Los Arcos del Mar Menor,460.2,1
+"Mingrano",suburb,18.0,37743,Hospital General Universitario Santa Lucia,1539.7,1
+"Molinos Marfagones",neighbourhood,2721.0,10753,Hospital General Universitario Santa Lucia,593.4,1
+"Playa Honda",neighbourhood,1515.0,8818,Hospital General Universitario Santa Lucia,1091.5,1
+"Polígono de Santa Ana",neighbourhood,6955.0,9996,Hospital General Universitario Santa Lucia,681.4,1
+"Pozo Estrecho",neighbourhood,4799.0,32717,Hospital General Universitario Santa Lucia,881.9,1
+"Punta Calera",neighbourhood,2303.0,6533,Hospital General Universitario Los Arcos del Mar Menor,646.7,1
+"Roda",neighbourhood,2264.0,14464,Hospital General Universitario Los Arcos del Mar Menor,524.8,1
+"Roldán",neighbourhood,5726.0,7194,Hospital General Universitario Los Arcos del Mar Menor,885.6,1
+"San Antonio Abad",neighbourhood,13387.0,9775,Hospital General Universitario Santa Lucia,393.9,1
+"San Cayetano",neighbourhood,1267.0,19014,Hospital General Universitario Los Arcos del Mar Menor,362.9,1
+"San Javier",town,16823.0,19295,Hospital General Universitario Los Arcos del Mar Menor,293.0,1
+"San Pedro del Pinatar",town,10908.0,34618,Hospital General Universitario Los Arcos del Mar Menor,489.5,1
+"Santa Lucía",neighbourhood,3697.0,8897,Hospital General Universitario Santa Lucia,131.0,1
+"Santiago de la Ribera",neighbourhood,10100.0,19575,Hospital General Universitario Los Arcos del Mar Menor,514.1,1
+"Sucina",suburb,2316.0,3634,Hospital General Universitario Los Arcos del Mar Menor,576.3,1
+"Torre-Pacheco",town,19970.0,24462,Hospital General Universitario Los Arcos del Mar Menor,939.2,1
+"Urbanización Castillitos",neighbourhood,1327.0,9235,Hospital General Universitario Santa Lucia,476.7,1
+"Urbanización Mar Menor Golf",neighbourhood,1394.0,6929,Hospital General Universitario Los Arcos del Mar Menor,796.9,1
+"Urbanización Media Sala",neighbourhood,1609.0,24914,Hospital General Universitario Santa Lucia,436.5,1
+"Urbanización Mediterráneo",neighbourhood,5664.0,3992,Hospital General Universitario Santa Lucia,405.3,1
+"Urbanización Nueva Cartagena",neighbourhood,3198.0,26785,Hospital General Universitario Santa Lucia,443.3,1
+"Urbanización la Torre Golf",neighbourhood,1106.0,7388,Hospital General Universitario Los Arcos del Mar Menor,971.1,1
+"Vista Alegre",neighbourhood,1135.0,1884,Hospital General Universitario Santa Lucia,208.5,1

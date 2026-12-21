@@ -1,0 +1,37 @@
+evento,escenario,criterio,tramos,tramos_cortados,longitud_cortada_m,detectado,pct_tramos_cortados,pct_toda_la_red
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T10,cualquier contacto,372,210,17898,True,56.5,19.6
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T10,fraccion >= 50 %,372,183,8760,True,49.2,15.4
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T10,fraccion >= 90 %,372,167,7153,True,44.9,13.0
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T50,cualquier contacto,372,256,20866,True,68.8,29.6
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T50,fraccion >= 50 %,372,238,15378,True,64.0,24.6
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T50,fraccion >= 90 %,372,215,10626,True,57.8,21.1
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T100,cualquier contacto,372,261,21250,True,70.2,34.2
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T100,fraccion >= 50 %,372,245,15978,True,65.9,28.9
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T100,fraccion >= 90 %,372,226,11474,True,60.8,25.3
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T500,cualquier contacto,372,285,23245,True,76.6,41.0
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T500,fraccion >= 50 %,372,265,16930,True,71.2,35.7
+"N-332 junto a Bahia Bella, entre Los Urrutias y Los Alcazares (2-oct-2026, Infobae); en OSM ya no lleva ref N-332: se usan las carreteras principales de la franja",T500,fraccion >= 90 %,372,250,14790,True,67.2,31.7
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T10,cualquier contacto,52,16,4084,True,30.8,19.6
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T10,fraccion >= 50 %,52,9,1038,True,17.3,15.4
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T10,fraccion >= 90 %,52,7,377,True,13.5,13.0
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T50,cualquier contacto,52,19,4195,True,36.5,29.6
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T50,fraccion >= 50 %,52,13,1230,True,25.0,24.6
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T50,fraccion >= 90 %,52,11,553,True,21.2,21.1
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T100,cualquier contacto,52,23,4311,True,44.2,34.2
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T100,fraccion >= 50 %,52,16,1319,True,30.8,28.9
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T100,fraccion >= 90 %,52,13,604,True,25.0,25.3
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T500,cualquier contacto,52,42,5139,True,80.8,41.0
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T500,fraccion >= 50 %,52,36,2976,True,69.2,35.7
+"RM-F54 Los Belones - Islas Menores - Los Nietos (10-oct-2025, Euronews)",T500,fraccion >= 90 %,52,31,1185,True,59.6,31.7
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T10,cualquier contacto,127,13,10078,True,10.2,19.6
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T10,fraccion >= 50 %,127,5,1294,True,3.9,15.4
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T10,fraccion >= 90 %,127,3,663,True,2.4,13.0
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T50,cualquier contacto,127,18,17140,True,14.2,29.6
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T50,fraccion >= 50 %,127,9,2449,True,7.1,24.6
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T50,fraccion >= 90 %,127,7,1348,True,5.5,21.1
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T100,cualquier contacto,127,18,17140,True,14.2,34.2
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T100,fraccion >= 50 %,127,9,2449,True,7.1,28.9
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T100,fraccion >= 90 %,127,7,1348,True,5.5,25.3
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T500,cualquier contacto,127,20,19347,True,15.7,41.0
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T500,fraccion >= 50 %,127,9,2449,True,7.1,35.7
+"A-30 hacia Cartagena anegada (2-oct-2026, Infobae); punto exacto no indicado",T500,fraccion >= 90 %,127,8,2021,True,6.3,31.7

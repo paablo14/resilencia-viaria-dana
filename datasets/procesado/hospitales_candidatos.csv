@@ -1,0 +1,10 @@
+osm_id,nombre,emergency,nodo,lon,lat,dist_snap_m
+48979261,Hospital Ribera CMV Caridad,,37987,-0.987708,37.615190,35.2
+221251477,Hospital General Universitario Sta. María del Rosell,yes,20821,-0.976343,37.608617,35.2
+224271124,Hospital Perpetuo Socorro 2,,2318,-0.991572,37.608196,54.7
+224271127,Hospital Perpetuo Socorro,yes,9831,-0.996956,37.614342,26.0
+224834593,Santo y Real Hospital de Caridad,,16808,-0.994560,37.626189,10.9
+225741930,Centro de Rehabilitación de Salud Mental de Cartagena,,20408,-0.976918,37.610634,29.6
+234124256,Hospital General Universitario Los Arcos del Mar Menor,yes,23074,-0.859380,37.818291,4.9
+296661857,Hospital General Universitario Santa Lucía,yes,33442,-0.961615,37.601274,89.6
+655356742,Centro Sociosanitario 'Cristo de los Mineros',,35133,-0.904792,37.638311,56.7

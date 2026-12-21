@@ -1,0 +1,581 @@
+% =====================================================================
+% Memoria - Actividad del tema 4: Grafos  (AED I, curso 2026/27, Universidad de Murcia)
+% Compilar:  latexmk -pdf main.tex   (o pdflatex main.tex dos veces)
+% Todo lo que esta en ROJO entre corchetes lo tenemos que completar nosotros.
+% Las tablas de resultados (carpeta tablas/) se generan con
+% scripts/11_tablas_figuras_memoria.py a partir de los CSV de resultados.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype,booktabs,tabularx,array,longtable,graphicx,xcolor,enumitem,listings,fancyhdr,float,amsmath,amssymb}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\-\do\_\do\.\do\=\do\?\do\&}
+\emergencystretch=3em
+
+\definecolor{umured}{RGB}{140,20,40}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\newcommand{\pendiente}[1]{{\color{red}\textbf{[#1]}}}
+\newcommand{\ms}{\,ms}
+\lstset{basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,numbers=none,keywordstyle=\color{umured}\bfseries,
+  commentstyle=\color{gray},columns=fullflexible,keepspaces=true}
+\pagestyle{fancy}\fancyhf{}
+\lhead{AED I --- Actividad Tema 4: Grafos}\rhead{Resiliencia viaria ante DANA}\cfoot{\thepage}
+\hypersetup{pdftitle={Resiliencia de la red viaria del Mar Menor ante inundaciones},pdfauthor={Pablo García Guerrero, Ruixiang Zheng Lin}}
+
+\begin{document}
+
+% ------------------------------ PORTADA ------------------------------
+\begin{titlepage}
+\centering
+{\large Universidad de Murcia\\ Grado en Ingeniería Informática\\ Algoritmos y Estructuras de Datos I --- Curso 2026/27\par}
+\vspace{1.4cm}
+{\Large Actividad del tema 4: Grafos\par}
+\vspace{1.4cm}
+{\huge\bfseries\color{umured} Resiliencia de la red viaria del Mar Menor y el Campo de Cartagena ante inundaciones por DANA\par}
+\vspace{0.6cm}
+{\large Modelado con grafos etiquetados y análisis con recorridos, puntos de articulación, componentes fuertemente conexas y caminos mínimos en C++\par}
+\vfill
+{\large \textbf{Autores}\\[4pt] García Guerrero, Pablo\\ Zheng Lin, Ruixiang\\[10pt]
+\textbf{Grupo:} 3.4\par}
+\vspace{1cm}{\large Murcia, diciembre de 2026\par}
+\end{titlepage}
+
+\begin{abstract}\noindent
+Evaluamos la resiliencia de la red viaria del Mar Menor y el Campo de Cartagena frente a inundaciones por DANA. Modelamos la red de OpenStreetMap como un grafo etiquetado de 38.595 nodos y retiramos los tramos situados en las zonas inundables del SNCZI para periodos de retorno de 10, 50, 100 y 500 años. Con algoritmos del temario implementados en C++ (recorridos, puntos de articulación de Tarjan con impacto, componentes fuertemente conexas, Dijkstra, Floyd y Warshall) estudiamos los puntos críticos, la fragmentación y el tiempo de acceso de 84 núcleos a dos hospitales de referencia. La red sin inundar es redundante: solo 68 de 5.488 puentes aíslan 50 nodos o más. Si los tramos inundados siguen siendo transitables con coste cuadruplicado, la mediana del tiempo hasta el hospital aumenta entre un 31\,\% y un 86\,\%. Con corte total, el valor de los resultados depende del criterio de corte, pero no la tendencia. Dijkstra con cola de prioridad es 168 veces más rápido que el de clase. Verificamos el código con 991.786 pruebas y 120 comprobaciones con NetworkX, y contrastamos el modelo con tres cortes documentados en prensa.
+\end{abstract}
+\tableofcontents\newpage
+\listoffigures\listoftables\newpage
+
+% =====================================================================
+\section{T1. Definición del objetivo de la investigación}\label{sec:t1}
+
+\subsection{Contexto y motivación}
+La comarca del Mar Menor y el Campo de Cartagena, en la Región de Murcia, sufre de forma recurrente episodios de lluvias torrenciales asociados a DANA. Es una zona de relieve llano, con ramblas que desembocan en el Mar Menor y un alto grado de urbanización. Los episodios provocan desbordamientos, anegamiento de carreteras e incomunicación de núcleos de población.
+
+El problema es de plena actualidad. En octubre de 2026 San Javier acumuló 265,6~l/m$^2$ en el mes, uno de los máximos mensuales de la Región~\cite{aemet2026}. El 2 de octubre un tramo de la autovía A-30 en sentido Cartagena se inundó, con accidentes y retenciones~\cite{infobae2026}, y durante la DANA Adam se cortaron carreteras en Los Belones~\cite{telecinco2026}. Cuando las vías se cortan, los servicios de emergencia pueden no llegar a tiempo a los núcleos aislados ni trasladar a los pacientes a los hospitales.
+
+Una red de carreteras se modela de forma natural como un grafo: las intersecciones son nodos y los tramos son aristas etiquetadas con su longitud o su tiempo de recorrido. Este modelo permite cuantificar la vulnerabilidad de la red con los algoritmos de grafos de la asignatura y responder a una pregunta de utilidad práctica para la planificación y la protección civil.
+
+\paragraph{Motivación personal.} Este tema fue uno de los que nos propuso la IA y lo elegimos, a pesar de ello, por una razón personal. Pablo, uno de nosotros, vive en la zona de San Javier, junto a Los Alcázares, una zona inundable, y lleva muchos años viendo cómo su casa, sus calles, sus amigos, conocidos y vecinos sufren las inundaciones, con viviendas llenas de barro y destrozadas. Para nosotros este trabajo es algo más que aplicar grafos y completar una actividad: queremos dar voz a lo que pueden hacer los ayuntamientos y las instituciones de los municipios con este tipo de análisis, que permite identificar los puntos críticos de la red y los núcleos más vulnerables, y apoyar así decisiones de prevención y planificación que reduzcan los daños. Su coste en reparaciones es enorme, y ver cómo el agua lo destroza todo es muy doloroso. No es casual que Los Alcázares aparezca entre los núcleos más afectados de los resultados (apartado~\ref{sec:t4}).
+
+\subsection{Objetivo general}
+Evaluar la resiliencia de la red viaria del Mar Menor y el Campo de Cartagena frente a cortes por inundación. Para ello modelamos la infraestructura real como un grafo etiquetado y aplicamos algoritmos de grafos vistos en la asignatura, implementados en C++.
+
+\subsection{Objetivos específicos}
+\begin{description}[leftmargin=1.6cm,labelwidth=1.4cm,style=nextline]
+  \item[OE1. Puntos críticos.] Identificar las intersecciones y los tramos cuyo corte desconecta la red, y medir cuántos nodos aísla cada uno.
+  \item[OE2. Fragmentación bajo inundación.] Eliminar de la red los tramos afectados por zonas inundables en cuatro escenarios (periodos de retorno de 10, 50, 100 y 500 años) y medir el número de componentes conexas, el tamaño de la mayor y el porcentaje de nodos aislados. Como hay calles de sentido único, se estudian también las componentes fuertemente conexas.
+  \item[OE3. Impacto en emergencias.] Calcular el tiempo mínimo desde los núcleos de población hasta los hospitales de referencia (Hospital General Universitario Los Arcos del Mar Menor y Hospital General Universitario Santa Lucía) en situación normal y en cada escenario, y cuantificar el incremento de tiempo y el número de núcleos que pierden el acceso.
+  \item[OE4. Comparación de algoritmos y variantes.] Comparar resultados y coste de ejecución entre implementaciones y variantes de los algoritmos, y entre escenarios y criterios de corte.
+\end{description}
+
+\subsection{Preguntas de investigación}
+\begin{enumerate}[label=\textbf{PI\arabic*.}]
+  \item ¿Qué intersecciones y tramos son críticos y qué parte de la red representan?
+  \item ¿Cómo aumenta la fragmentación al pasar de un escenario frecuente ($T=10$) a uno excepcional ($T=500$)?
+  \item ¿Qué núcleos son más vulnerables y cuánto se alarga su acceso al hospital?
+  \item ¿Cuánto influyen la implementación del algoritmo y el criterio de corte en el coste computacional y en los resultados?
+\end{enumerate}
+
+\subsection{Alcance y limitaciones}
+\begin{itemize}
+  \item El estudio se limita a la red de carreteras. Los tiempos se estiman con la velocidad máxima de cada vía, sin tráfico real.
+  \item La cartografía oficial de zonas inundables no cubre toda la red fluvial: los escenarios $T=10$, $50$, $100$ y $500$ abarcan, respectivamente, el 26,9\,\%, el 22,3\,\%, el 33,3\,\% y el 36,2\,\% de los cauces principales~\cite{miteco_zi}. Los resultados pueden infravalorar los cortes reales, y la cobertura de $T=50$ es menor que la de $T=10$, por lo que las comparaciones entre escenarios deben leerse con cautela.
+  \item La cartografía recoge desbordamiento de ríos y ramblas, no encharcamientos por drenaje insuficiente.
+  \item Qué significa que un tramo esté ``cortado'' no es evidente. Probamos varios criterios (apartado~\ref{sec:t4}) en lugar de elegir uno sin contrastarlo.
+\end{itemize}
+
+% =====================================================================
+\section{T2. Selección de datasets y algoritmos}\label{sec:t2}
+
+\subsection{Datasets}
+Empleamos dos fuentes, OpenStreetMap y el Sistema Nacional de Cartografía de Zonas Inundables (SNCZI) del MITECO (tabla~\ref{tab:datasets}).
+
+\begin{table}[H]\centering\small
+\caption{Ficheros de datos utilizados y tratamiento.}\label{tab:datasets}
+\begin{tabularx}{\textwidth}{@{}l X r X@{}}
+\toprule
+\textbf{Fichero} & \textbf{Contenido} & \textbf{Tamaño} & \textbf{Tratamiento}\\\midrule
+\texttt{murcia-261218\_osm.pbf} & Extracto de OpenStreetMap de la Región de Murcia (marca de tiempo 18-12-2026) & 35\,MB & Extracción de carreteras, hospitales y núcleos; construcción del grafo.\\
+\texttt{laminasPB-q10.zip} & Zonas inundables, $T=10$ años (alta probabilidad) & 834\,MB & Recorte a la comarca; cruce con las aristas.\\
+\texttt{laminas-q50.zip} & Zonas inundables, $T=50$ años (frecuente) & 504\,MB & Ídem.\\
+\texttt{laminasPB-q100.zip} & Zonas inundables, $T=100$ años (probabilidad media) & 0,98\,GB & Ídem.\\
+\texttt{laminasPB-q500.zip} & Zonas inundables, $T=500$ años (baja o excepcional) & 9,72\,MB & Ídem.\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\paragraph{Qué significan $T=10$, $50$, $100$ y $500$.} $T$ es el \emph{periodo de retorno}: no es una duración ni un tiempo de viaje, sino una medida de lo rara que es una inundación. Una inundación de periodo de retorno $T$ tiene una probabilidad de $1/T$ de ocurrir o superarse en un año cualquiera: 10\,\% para $T=10$, 2\,\% para $T=50$, 1\,\% para $T=100$ y 0,2\,\% para $T=500$. No significa que ocurra exactamente cada $T$ años; por ejemplo, una inundación de $T=100$ tiene aproximadamente un 26\,\% de probabilidad de ocurrir al menos una vez en 30 años. Cuanto mayor es $T$, más rara y más extensa es la inundación. Los tiempos de viaje de este trabajo se expresan siempre en minutos o segundos.
+
+\paragraph{Enlaces.} OSM (Geofabrik): \url{https://download.geofabrik.de/europe/spain.html}. SNCZI: \url{https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/agua/zi-lamina.html}; los enlaces directos de cada zip están en \texttt{datasets/FUENTES.md}. Los cuatro shapefiles corresponden al tercer ciclo de planificación (versión del 27-07-2026).
+
+\paragraph{Licencias.} Datos del MITECO: uso libre citando <<\copyright\ Ministerio para la Transición Ecológica y el Reto Demográfico>>. OpenStreetMap: licencia ODbL, con atribución a los colaboradores de OpenStreetMap.
+
+\paragraph{Justificación.} OpenStreetMap es abierto, está actualizado y modela directamente una red de carreteras como grafo, con sentido de circulación y velocidad; de él se obtienen también hospitales y núcleos de población. El SNCZI es la fuente oficial y sus cuatro periodos de retorno permiten un análisis progresivo de severidad.
+
+\subsection{Algoritmos seleccionados}
+Todos los algoritmos proceden del temario del tema~4~\cite{apuntes2026}. La tabla~\ref{tab:algoritmos} resume qué aplicamos y para qué objetivo.
+
+\begin{table}[H]\centering\small
+\caption{Algoritmos del temario aplicados y objetivo al que responden.}\label{tab:algoritmos}
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule\textbf{Algoritmo (diapositivas)} & \textbf{Objetivo} & \textbf{Aplicación en el proyecto}\\\midrule
+Recorrido en anchura (BFS), componentes conexas & OE2 & Fragmentación de la red tras eliminar los tramos cortados; nodos aislados.\\
+Recorrido en profundidad (DFS) & OE1, OE2 & Base de Tarjan y de las componentes fuertemente conexas; versión iterativa.\\
+Puntos de articulación (Tarjan, \texttt{ndfs}/\texttt{bajo}) & OE1 & Intersecciones y tramos cuyo corte divide la red; se amplía con el \emph{impacto} (nodos aislados).\\
+Componentes fuertemente conexas (dos DFS) & OE2 & Zonas a las que se entra pero de las que no se sale en el grafo dirigido (calles de sentido único).\\
+Dijkstra & OE3, OE4 & Tiempo mínimo de cada núcleo al hospital más cercano; versión de clase y versión con cola de prioridad.\\
+Floyd y Warshall & OE4 & Contraste con Dijkstra repetido y con la alcanzabilidad sobre subgrafos de la red real.\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\paragraph{Variantes y comparativas (OE4).} Dijkstra de clase frente a Dijkstra con cola de prioridad; peso por tiempo frente a peso por distancia; corte total frente a penalización del coste de los tramos inundados; distintos umbrales de inundación del tramo; puentes y túneles cortados o transitables; dos hospitales de referencia frente a tres; Floyd frente a Dijkstra desde cada nodo; y los cuatro escenarios de inundación.
+
+\paragraph{Algoritmos del temario descartados.} Prim y Kruskal (no diseñamos una red de coste mínimo), el orden topológico (la red viaria no es un DAG), el circuito de Euler, el ciclo hamiltoniano, el viajante, la coloración y el isomorfismo (no responden a los objetivos y los cuatro últimos son NP-completos). No aplicamos Floyd ni Warshall a toda la red: su coste $O(|V|^3)$ con $|V|=38.595$ exigiría una matriz de varios gigabytes (tabla~\ref{tab:memoria}).
+
+% =====================================================================
+\section{T3. Desarrollo de los programas}\label{sec:t3}
+
+\subsection{Arquitectura del proyecto}
+El flujo de trabajo (figura~\ref{fig:flujo}) separa el preprocesado de datos, escrito en Python (permitido por la hoja de la actividad), del núcleo algorítmico, escrito en C++. Entre ambos solo se intercambian ficheros CSV, lo que hace el proceso reproducible y verificable.
+
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figuras/fig_flujo.png}\caption{Flujo de trabajo del proyecto.}\label{fig:flujo}\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Contenido del repositorio.}
+\begin{tabularx}{\textwidth}{@{}l X@{}}\toprule\textbf{Carpeta / fichero} & \textbf{Contenido}\\\midrule
+\texttt{scripts/00\_recortar\_snczi.py} & Recorte de los shapefiles SNCZI a la comarca (EPSG:25830).\\
+\texttt{scripts/01\_construir\_grafo.py} & Extracción de la red, hospitales y núcleos del \texttt{.pbf}; escritura de los CSV.\\
+\texttt{scripts/02\_aristas\_inundadas.py}, \texttt{06\_fraccion\_inundada.py} & Cruce de la red con las zonas inundables: contacto y fracción inundada.\\
+\texttt{src/grafo.hpp}, \texttt{algoritmos.hpp}, \texttt{main.cpp} & TAD grafo, algoritmos y programa principal en C++.\\
+\texttt{tests/test\_algoritmos.cpp} & Pruebas unitarias y contraste con fuerza bruta.\\
+\texttt{scripts/05\_verificar\_networkx.py} & Verificación del C++ con NetworkX sobre los datos reales.\\
+\texttt{scripts/07--11} & Sensibilidad, validación, figuras y tablas del análisis.\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\subsection{T3.1. Descarga y preprocesado de los datasets}
+
+\paragraph{Recorte de las zonas inundables (\texttt{00\_recortar\_snczi.py}).} Los cuatro shapefiles cubren toda la Península y pesan unos 2,3\,GB. El script los descomprime, lee solo la parte que cae dentro de una caja alrededor de la comarca, repara geometrías inválidas, reproyecta a ETRS89/UTM~30N (EPSG:25830) y guarda un GeoPackage por escenario.
+
+\paragraph{Construcción del grafo (\texttt{01\_construir\_grafo.py}).} Se aplican estas decisiones de modelado:
+\begin{enumerate}
+  \item \textbf{Ámbito:} caja de longitud $[-1{,}25;\,-0{,}65]$ y latitud $[37{,}50;\,37{,}90]$, que cubre el Mar Menor y el Campo de Cartagena.
+  \item \textbf{Vías consideradas:} \texttt{highway} = motorway, trunk, primary, secondary, tertiary, unclassified, residential, living\_street, service y sus enlaces (\texttt{\_link}). Excluimos accesos \texttt{no}/\texttt{private}, aparcamientos y accesos a viviendas.
+  \item \textbf{Nodos:} solo las intersecciones y los extremos de vía. Los puntos intermedios de una curva aportan longitud y geometría a la arista, pero no son nodos; así se evita un grafo de millones de nodos.
+  \item \textbf{Aristas:} tramos entre dos nodos, con longitud (haversine), velocidad, tiempo de viaje, sentido único y marcas de puente y túnel. Si la vía es de sentido único la arista genera un solo arco; si no, dos.
+  \item \textbf{Velocidad:} usamos \texttt{maxspeed} si existe y, si no, un valor por defecto según el tipo de vía (tabla~\ref{tab:vel} del anexo).
+  \item \textbf{Mayor componente conexa:} el extracto tiene 68 componentes; conservamos la mayor para que ``aislado'' signifique aislado por la inundación y no un camino privado desconectado desde el origen.
+  \item \textbf{Hospitales y núcleos:} los ajustamos al nodo más cercano \emph{de la mayor componente fuertemente conexa} (véase la incidencia en el apartado~\ref{sec:ia}). Los núcleos incluyen pueblos, pedanías y barrios con al menos 1.000 habitantes declarados; excluimos el nodo municipal de Cartagena porque su población duplicaría la de sus barrios.
+\end{enumerate}
+
+\begin{table}[H]\centering\small
+\caption{Grafo resultante.}\input{tablas/t_grafo}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Hospitales utilizados. Los de referencia son los dos de la definición del objetivo (T1); el tercero se usa en una variante.}\input{tablas/t_hospitales}
+\end{table}
+
+\paragraph{Cruce con la inundación (\texttt{02\_aristas\_inundadas.py}, \texttt{06\_fraccion\_inundada.py}).} Se calculan dos magnitudes por escenario. La primera es el \emph{contacto}: la arista toca algún polígono inundable. La segunda es la \emph{fracción inundada}: cada arista se muestrea cada 15\,m y se cuenta qué proporción de puntos cae dentro del agua. Esta segunda permite cortar solo si, por ejemplo, al menos el 50\,\% del tramo está inundado.
+
+\begin{table}[H]\centering\small
+\caption{Tramos que tocan una zona inundable (criterio de contacto).}\input{tablas/t_cruce}
+\end{table}
+
+\subsection{T3.2. Implementación de los algoritmos en C++}
+
+\paragraph{TAD grafo.} El grafo se implementa con \emph{listas de adyacencia}, como en las diapositivas. Cada nodo guarda tres listas: arcos salientes, arcos entrantes (para el grafo traspuesto y Dijkstra inverso) y la vista no dirigida (componentes conexas y puntos de articulación). Los datos no se mueven al aplicar un escenario: la inundación se representa con una \emph{máscara} de aristas cortadas y cada algoritmo ignora esas aristas. La elección es obligada por el tamaño: una matriz de adyacencia necesitaría entre 1,5 y 11,9\,GB, frente a 6,8\,MB de las listas (tabla~\ref{tab:memoria}), y la red es muy dispersa ($|E|\approx 1{,}4\,|V|$).
+
+\begin{table}[H]\centering\small
+\caption{Memoria necesaria según la representación ($|V|=38.595$).}\label{tab:memoria}\input{tablas/t_memoria}
+\end{table}
+
+\paragraph{Recorridos iterativos.} Todos los recorridos usan una pila o cola explícita. Una DFS recursiva sobre un grafo de 38.595 nodos puede desbordar la pila de llamadas; la versión iterativa mantiene el mismo orden y la misma complejidad.
+
+\paragraph{Resumen de los algoritmos.} La tabla~\ref{tab:cplx} indica, para cada algoritmo, su idea, su coste y dónde está en el código.
+
+\begin{table}[H]\centering\scriptsize
+\caption{Algoritmos implementados (\texttt{src/algoritmos.hpp}).}\label{tab:cplx}
+\begin{tabularx}{\textwidth}{@{}l X l l@{}}\toprule\textbf{Algoritmo} & \textbf{Idea} & \textbf{Coste} & \textbf{Función}\\\midrule
+Componentes conexas & BFS desde cada nodo no visitado; cada recorrido es una componente. & $O(|V|+|E|)$ & \texttt{BFS\_comp}\\
+Puntos de articulación y puentes & DFS con \texttt{ndfs} y \texttt{bajo}; $v$ es de articulación si algún hijo $w$ cumple $\texttt{bajo}[w]\ge\texttt{ndfs}[v]$; la arista $(v,w)$ es puente si $\texttt{bajo}[w]>\texttt{ndfs}[v]$. & $O(|V|+|E|)$ & \texttt{puntos\_articulacion}\\
+Componentes fuertemente conexas & DFS que numera por finalización; segunda DFS sobre el grafo invertido en orden decreciente. & $O(|V|+|E|)$ & \texttt{componentes\_fuertemente\_conexas}\\
+Dijkstra de clase & Conjunto de escogidos y candidatos; en cada paso el candidato de menor distancia provisional. & $O(|V|^2+|E|)$ & \texttt{dijkstra}\\
+Dijkstra con cola de prioridad & Misma idea, el mínimo sale de un montículo; admite varios orígenes. & $O((|V|+|E|)\log|V|)$ & \texttt{dijkstra\_heap}\\
+Floyd (con caminos) & $D_k[i][j]=\min(D_{k-1}[i][j],\,D_{k-1}[i][k]+D_{k-1}[k][j])$. & $O(|V|^3)$ & \texttt{floyd}\\
+Warshall & Igual, con $\vee$ y $\wedge$: cierre transitivo. & $O(|V|^3)$ & \texttt{warshall}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\paragraph{Correspondencia con las diapositivas.} El código usa los nombres y los pasos de las diapositivas del tema 4 (tabla~\ref{tab:corresp}). La única diferencia deliberada es que los recorridos DFS son iterativos y no recursivos, para no desbordar la pila con 38.595 nodos; el orden de visita y el coste son los mismos.
+\begin{table}[H]\centering\scriptsize
+\caption{Correspondencia entre las diapositivas y el código.}\label{tab:corresp}
+\begin{tabularx}{\textwidth}{@{}l l l X@{}}\toprule\textbf{Algoritmo} & \textbf{Diap.} & \textbf{Función} & \textbf{Nombres de las diapositivas que se conservan}\\\midrule
+BFS y componentes conexas & 22--25, 30--32 & \texttt{BFS\_comp\_aux}, \texttt{BFS\_comp} & \texttt{visitado}, \texttt{cola}, \texttt{componente}, \texttt{componentes}\\
+DFS (orden de finalización) & 17--19 & \texttt{DFS\_orden} & \texttt{visitado}\\
+Puntos de articulación (Tarjan) & 77--81 & \texttt{puntos\_articulacion} & \texttt{ndfs}, \texttt{bajo}; los cuatro pasos de la diap. 80\\
+Componentes fuertemente conexas & 66--70 & \texttt{componentes\_fuertemente\_conexas} & los tres pasos de la diap. 68\\
+Dijkstra & 45--53 & \texttt{dijkstra}, \texttt{dijkstra\_heap} & \texttt{D}, \texttt{P}, \texttt{T}; \texttt{recuperar\_camino}\\
+Floyd y Warshall & 54--65 & \texttt{floyd}, \texttt{camino\_floyd}, \texttt{warshall} & \texttt{D}, \texttt{P}, \texttt{A}, \texttt{k}, \texttt{i}, \texttt{j}\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\paragraph{Puntos de articulación con impacto.} El algoritmo de Tarjan de las diapositivas dice \emph{si} un nodo o una arista es crítico, pero no \emph{cuánto}. En una red real casi todas las calles sin salida son puentes triviales, así que se añade el tamaño de cada subárbol de la DFS, que se obtiene gratis durante el mismo recorrido:
+
+\begin{lstlisting}
+DFS iterativo desde cada nodo r sin visitar (tam = nodos del arbol):
+  ndfs[v] = bajo[v] = contador++ ;  sub[v] = 1
+  para cada arista (v,w) distinta de la arista por la que se llego a v:
+     si w sin visitar : arco de arbol; apilar w
+     si no            : arco de retroceso; bajo[v] = min(bajo[v], ndfs[w])
+  al terminar v (su padre es p):
+     bajo[p] = min(bajo[p], bajo[v]);   sub[p] += sub[v]
+     si bajo[v] >= ndfs[p]: p es de articulacion (si p no es la raiz)
+                            suma[p] += sub[v];  maxpieza[p] = max(maxpieza[p], sub[v])
+     si bajo[v] >  ndfs[p]: (p,v) es un puente;  impacto = min(sub[v], tam - sub[v])
+  impacto del punto de articulacion u = (tam-1) - max(tam-1-suma[u], maxpieza[u])
+\end{lstlisting}
+El impacto de un puente es el tamaño de su lado menor; el de un punto de articulación, el número de nodos que quedan separados de la parte principal al eliminarlo. Las aristas paralelas se tratan bien porque al subir solo se ignora la arista (por identificador) por la que se bajó, no todas las que van al padre.
+
+\paragraph{Dijkstra hacia los hospitales.} Queremos el tiempo desde \emph{cada} núcleo hasta el hospital más cercano. En lugar de ejecutar Dijkstra desde cada núcleo, lo ejecutamos \emph{una sola vez} sobre el grafo invertido, con los hospitales como orígenes simultáneos (todos a distancia 0): la distancia de un nodo en el grafo invertido es la distancia desde ese nodo hasta el hospital en el grafo original. El array \texttt{fuente} indica qué hospital da el mínimo. La versión de clase repite una ejecución por hospital y combina los mínimos, lo que permite compararlas con idénticos resultados.
+
+\begin{lstlisting}
+dijkstra(s):                 // version de las diapositivas, listas de adyacencia
+  D = infinito; D[s] = 0; P = -1; P[s] = s; T = falso
+  repetir n veces:
+     v = nodo con T[v] falso y D[v] minimo        // busqueda lineal: O(n) por iteracion
+     T[v] = verdadero
+     para cada arco (v,w) usable con T[w] falso:
+        si D[v] + coste < D[w]:  D[w] = D[v] + coste;  P[w] = v
+\end{lstlisting}
+
+\paragraph{Escenarios.} Un arco cortado puede (a) no usarse (corte total) o (b) usarse con el coste multiplicado por un factor, que modela una vía inundada pero transitable. Ambas opciones comparten código.
+
+\subsection{Verificación}
+\paragraph{Pruebas unitarias.} \texttt{tests/test\_algoritmos.cpp} contiene casos hechos a mano (con solución conocida) y una batería sobre grafos aleatorios pequeños en la que cada algoritmo se contrasta con una solución por fuerza bruta: Dijkstra de clase y con cola frente a Floyd; Warshall frente a la alcanzabilidad; las componentes fuertemente conexas frente a la alcanzabilidad mutua; y los puntos de articulación, puentes y sus impactos quitando el nodo o la arista y recontando componentes. Ejecutamos 991.786 comprobaciones sin ningún fallo.
+
+\paragraph{Verificación con una implementación independiente.} Sobre los datos reales se recalcula con NetworkX todo lo que calcula el C++, en diez configuraciones (red base, los cuatro escenarios con corte total, tres con puentes transitables y dos con penalización). Las 120 comprobaciones coinciden (tabla~\ref{tab:verif}). Los costes de acceso se comparan con una tolerancia de 0,06\,s porque el C++ los escribe con un decimal; el resto se compara de forma exacta.
+
+\begin{table}[H]\centering\small
+\caption{Verificación del núcleo C++ frente a NetworkX.}\label{tab:verif}\input{tablas/t_verificacion}
+\end{table}
+
+\subsection{T3.3. Visualización}
+Las figuras se generan con Python (GeoPandas y Matplotlib) a partir de los CSV de resultados: mapas por escenario con los tramos cortados, las zonas inundables, los núcleos con y sin acceso y los hospitales; y gráficas de sensibilidad, rendimiento, tiempos y vulnerabilidad. Todas las figuras y tablas de la sección~\ref{sec:t4} se regeneran con los scripts \texttt{09\_figuras\_t4.py} y \texttt{11\_tablas\_figuras\_memoria.py}.
+
+\subsection{Compilación, ejecución y reproducibilidad}
+\begin{lstlisting}
+make && make test                                   # compila y pasa las pruebas
+./aed_grafos --escenario T100 --umbral 0.5 --factor 4    # un escenario
+./aed_grafos --rendimiento                               # curvas de rendimiento
+python scripts/05_verificar_networkx.py                  # contraste con NetworkX
+\end{lstlisting}
+Registramos la fecha del \texttt{.pbf} (18-12-2026, 21:21\,UTC), su hash SHA-256 (\texttt{5e8af421...50d4ff}), las versiones de las herramientas (g++ 13.3, Python 3.12, GeoPandas 1.2.1, Shapely 2.2.0, NetworkX 3.7) y el orden de ejecución (\texttt{datasets/FUENTES.md}). El anexo~\ref{sec:anexoA} detalla la reproducción paso a paso.
+
+% =====================================================================
+\section{T4. Ejecución, experimentación y análisis de resultados}\label{sec:t4}
+
+\subsection{Diseño experimental}
+La tabla~\ref{tab:exp} relaciona cada experimento con los objetivos, las preguntas de investigación y los algoritmos. Explicamos cada experimento con el mismo esquema: qué preguntamos, cómo lo ejecutamos, qué medimos y qué resultado obtenemos.
+
+\begin{table}[H]\centering\small
+\caption{Experimentos realizados.}\label{tab:exp}
+\begin{tabularx}{\textwidth}{@{}l X l l@{}}\toprule\textbf{Exp.} & \textbf{Descripción} & \textbf{OE / PI} & \textbf{Algoritmos}\\\midrule
+EXP1 & Caracterización de la red base y de la red cortada & OE2 & BFS, SCC\\
+EXP2 & Criticidad: puentes y puntos de articulación con impacto & OE1 / PI1 & Tarjan\\
+EXP3 & Fragmentación en los cuatro escenarios & OE2 / PI2 & BFS, SCC\\
+EXP4 & Acceso a hospitales y núcleos vulnerables & OE3 / PI3 & Dijkstra\\
+EXP5 & Sensibilidad al criterio de corte y variantes & OE4 / PI4 & todos\\
+EXP6 & Rendimiento de los algoritmos & OE4 / PI4 & Dijkstra, Floyd, Warshall\\
+EXP7 & Validación con cortes documentados en prensa & OE3 & Tarjan, BFS\\
+\bottomrule\end{tabularx}
+\end{table}
+
+\paragraph{Entorno de ejecución.} Las medidas de tiempo se tomaron en un entorno Linux de un solo núcleo (Intel Xeon a 2,1\,GHz, 3\,GB de RAM), g++ 13.3 con \texttt{-O2}. Los resultados (conteos, tiempos de viaje) son deterministas y reproducibles; los tiempos de ejecución dependerán de la máquina, y las comparaciones relevantes son los cocientes y las pendientes, no los valores absolutos.
+
+\paragraph{Criterios de corte.} Definimos tres formas de decidir que un tramo está cortado: (i) \emph{contacto}, si toca una zona inundable; (ii) \emph{umbral}, si al menos el 25, 50 o 90\,\% de su longitud está inundada; (iii) \emph{puentes transitables}, que no corta puentes ni túneles. Y dos formas de tratar un tramo cortado: \emph{corte total} (no se puede usar) o \emph{penalización} (se usa con coste multiplicado por 2, 4 u 8). La malla completa son 128 simulaciones por escenario, umbral, tratamiento y puentes.
+
+\subsection{EXP1. Caracterización de la red}
+\textbf{Pregunta:} ¿cómo es la red sin inundación? \textbf{Cómo:} \texttt{./aed\_grafos --escenario base}. En la red base hay una sola componente conexa de 38.595 nodos, todos los núcleos acceden a un hospital y el tiempo mediano es de 8,8\,min (máximo 28,8\,min). Hay 244 nodos (0,6\,\%) fuera de la mayor componente fuertemente conexa: son bolsas de calles de sentido único mal cerradas en OpenStreetMap, un artefacto del dato.
+
+\subsection{EXP2. Criticidad de la red (OE1)}
+\textbf{Pregunta:} ¿qué tramos e intersecciones dividen la red? \textbf{Cómo:} Tarjan con impacto sobre la red base (\texttt{puntos\_articulacion}). \textbf{Qué se mide:} nodos aislados al cortar cada puente o quitar cada punto de articulación.
+
+\begin{table}[H]\centering\small
+\caption{Impacto de puentes y puntos de articulación en la red base.}\input{tablas/t_criticidad}
+\end{table}
+\begin{figure}[H]\centering
+\begin{subfigure}{.54\textwidth}\includegraphics[width=\textwidth]{figuras/t4_criticidad_mapa.png}\caption{Puentes (rojo) y puntos de articulación (negro) que aíslan 50 nodos o más.}\end{subfigure}\hfill
+\begin{subfigure}{.44\textwidth}\includegraphics[width=\textwidth]{figuras/t4_criticidad_hist.png}\caption{Distribución del impacto de los puentes.}\end{subfigure}
+\caption{Criticidad de la red base.}
+\end{figure}
+\textbf{Resultado.} La red es muy redundante. De 5.488 puentes, 4.165 (el 76\,\%) son calles sin salida que aíslan un solo nodo, y solo 68 aíslan 50 nodos o más. Hay 87 puntos de articulación con ese impacto. El más crítico aísla 253 nodos, el 0,7\,\% de la red. Sin medir el impacto, los 5.488 puentes parecerían todos igual de importantes.
+
+\subsection{EXP3. Fragmentación por escenario (OE2)}
+\textbf{Pregunta:} ¿cuánto se desintegra la red al aumentar el periodo de retorno? \textbf{Cómo:} \texttt{./aed\_grafos --escenario T10} (y T50, T100, T500) con BFS para las componentes conexas y los dos DFS para las fuertemente conexas. \textbf{Qué se mide:} porcentaje de red cortada, número de componentes, porcentaje de nodos fuera de la mayor y de la mayor componente fuerte.
+
+\begin{table}[H]\centering\scriptsize
+\caption{Corte por contacto con puentes cortados (criterio más pesimista).}\label{tab:contacto}
+\resizebox{\textwidth}{!}{\input{tablas/t_esc_contacto}}
+\end{table}
+
+\begin{figure}[H]\centering
+\begin{subfigure}{.49\textwidth}\includegraphics[width=\textwidth]{figuras/mapa_T10.png}\caption{$T=10$}\end{subfigure}\hfill
+\begin{subfigure}{.49\textwidth}\includegraphics[width=\textwidth]{figuras/mapa_T50.png}\caption{$T=50$}\end{subfigure}\\[4pt]
+\begin{subfigure}{.49\textwidth}\includegraphics[width=\textwidth]{figuras/mapa_T100.png}\caption{$T=100$}\end{subfigure}\hfill
+\begin{subfigure}{.49\textwidth}\includegraphics[width=\textwidth]{figuras/mapa_T500.png}\caption{$T=500$}\end{subfigure}
+\caption{Tramos cortados (rojo), zonas inundables (azul), núcleos con acceso (verde), núcleos sin acceso (cruz) y hospitales de referencia (estrella), con corte por contacto.}\label{fig:mapas}
+\end{figure}
+
+\textbf{Resultado.} Con el criterio de contacto se corta del 19,6\,\% (T=10) al 41,0\,\% (T=500) de la red, entre el 49\,\% y el 67\,\% de los nodos queda fuera de la red principal y en T=500 \emph{ningún} núcleo llega a un hospital, porque los propios hospitales quedan aislados. Este criterio es demasiado pesimista: basta tocar un polígono para cortar el tramo entero. Por eso el análisis continúa con criterios más realistas.
+
+\begin{figure}[H]\centering\includegraphics[width=.72\textwidth]{figuras/fig_fragmentacion.png}
+\caption{Porcentaje de nodos fuera de la red principal según el escenario y el criterio de corte (puentes cortados).}\end{figure}
+
+\begin{table}[H]\centering\scriptsize
+\caption{Corte total con tramos $\ge$50\,\% inundados y puentes y túneles transitables.}\label{tab:u50}
+\resizebox{\textwidth}{!}{\input{tablas/t_esc_u50p}}
+\end{table}
+La mediana de tiempo de las tablas de corte total solo cuenta los núcleos que \emph{conservan} el acceso. Por eso puede bajar de un escenario a otro (por ejemplo, de T=100 a T=500 en la tabla~\ref{tab:u50}): los núcleos más perjudicados desaparecen de la muestra. Debe leerse junto al número de núcleos sin acceso.
+
+\subsection{EXP4. Impacto en emergencias (OE3)}
+\textbf{Pregunta:} ¿cuánto se alarga el acceso al hospital y qué núcleos sufren más? \textbf{Cómo:} Dijkstra inverso multifuente desde los hospitales de referencia; el tratamiento más realista (tramos con $\ge$50\,\% inundado que siguen siendo transitables con coste $\times 4$) mantiene conectada toda la red, de modo que el efecto aparece como pérdida de tiempo y no como pérdida de acceso (tabla~\ref{tab:pen4}).
+
+\begin{table}[H]\centering\scriptsize
+\caption{Penalización: tramos con $\ge$50\,\% inundado cuestan $\times 4$ (red conexa; todos los núcleos mantienen acceso).}\label{tab:pen4}
+\resizebox{\textwidth}{!}{\input{tablas/t_esc_pen4}}
+\end{table}
+\begin{table}[H]\centering\small
+\caption{Incremento del tiempo hasta el hospital con penalización $\times 4$ (base: mediana 8,8\,min, máximo 28,8\,min).}\input{tablas/t_penalizacion}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.72\textwidth]{figuras/fig_tiempos.png}
+\caption{Distribución del tiempo de acceso de los 84 núcleos (penalización $\times 4$, tramos $\ge$50\,\% inundados).}\end{figure}
+
+\textbf{Resultado.} La mediana sube entre un 31\,\% (T=10) y un 86\,\% (T=500). El máximo apenas cambia (entre +1\,\% y +6\,\%), probablemente porque los núcleos más lejanos ya llegaban por vías no inundables.
+
+\paragraph{Núcleos más vulnerables.} La tabla~\ref{tab:vuln} y la figura~\ref{fig:vuln} ordenan los núcleos por incremento en T=100. Los más afectados están en el entorno de Los Alcázares y el Mar Menor, en zonas bajas junto a las ramblas, y el incremento relativo llega a casi el triple (Dolores, +190\,\%).
+
+\begin{table}[H]\centering\small
+\caption{Diez núcleos con mayor incremento del tiempo (T=100, $\ge$50\,\%, $\times 4$).}\label{tab:vuln}\input{tablas/t_vulnerables}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.72\textwidth]{figuras/fig_vulnerables.png}\caption{Núcleos más afectados (T=100, $\ge$50\,\%, $\times 4$).}\label{fig:vuln}\end{figure}
+
+\paragraph{Reparto entre hospitales.} Con la inundación cambia qué hospital atiende a cada núcleo (tabla~\ref{tab:reparto}): Los Arcos pasa de 27 a 18 núcleos en T=100 y T=500, y Santa Lucía de 57 a 66. Los núcleos que pierden la cercanía a Los Arcos, que está en una zona con muchas vías cortadas, pasan a depender de un hospital más lejano.
+\begin{table}[H]\centering\small
+\caption{Núcleos asignados a cada hospital (tramos $\ge$50\,\% inundados, $\times 4$).}\label{tab:reparto}\input{tablas/t_reparto}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=.72\textwidth]{figuras/fig_hospitales.png}\caption{Reparto de núcleos por hospital según el escenario.}\end{figure}
+
+\subsection{EXP5. Sensibilidad al criterio de corte y variantes (OE4)}
+\textbf{Pregunta:} ¿cuánto dependen las conclusiones de cómo se define un tramo cortado? \textbf{Cómo:} \path{scripts/07_sensibilidad.py} lanza 128 simulaciones, y los resultados se guardan en \path{resultados/sensibilidad.csv}.
+
+\begin{table}[H]\centering\small
+\caption{Núcleos sin acceso (de 84) con corte total, según el criterio de corte y el tratamiento de puentes y túneles.}\label{tab:sens}\input{tablas/t_sens_nucleos}
+\end{table}
+\begin{table}[H]\centering\scriptsize
+\caption{Mediana (min) y máximo (min) hasta el hospital con penalización (tramos $\ge$50\,\% inundados). Base: 8,8 y 28,8\,min.}\resizebox{\textwidth}{!}{\input{tablas/t_sens_pen}}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figuras/t4_sensibilidad.png}\caption{Sensibilidad: núcleos sin acceso según el umbral (izquierda) y tiempo mediano según el factor de penalización (derecha).}\end{figure}
+
+\textbf{Resultado.} La \emph{tendencia} no depende del criterio: con los cuatro umbrales, los núcleos sin acceso aumentan siempre de T=10 a T=500. El \emph{valor} sí depende: en T=10 va de 35 núcleos sin acceso (contacto) a 6 ($\ge$90\,\%). En T=500 con corte total y puentes cortados quedan aislados los hospitales con cualquier umbral (84 núcleos sin acceso); si además los puentes y túneles siguen transitables y el umbral es de al menos el 25\,\%, baja a entre 40 y 51 núcleos. Con penalización, el factor $\times 2$ ya añade al menos un 11\,\% al tiempo mediano y el $\times 8$ más que lo duplica en T=500.
+
+\paragraph{Peso por tiempo frente a peso por distancia.} Se repite el cálculo con la longitud de los tramos en lugar del tiempo (tabla~\ref{tab:peso}). Las conclusiones cualitativas son las mismas. En el caso penalizado, el ``coste en km'' incluye el factor aplicado a los tramos inundados, por lo que equivale a kilómetros efectivos.
+\begin{table}[H]\centering\small
+\caption{Peso por tiempo frente a peso por distancia.}\label{tab:peso}\input{tablas/t_peso}
+\end{table}
+
+\paragraph{Dos hospitales frente a tres.} Se añade el Hospital Santa María del Rosell (Cartagena) a los dos de referencia (tabla~\ref{tab:hosp3}). En la red base mejora ligeramente los tiempos, y en T=100 con corte total \emph{no reduce} el número de núcleos sin acceso (38 en ambos casos): los núcleos aislados por la inundación lo están de los tres hospitales.
+\begin{table}[H]\centering\small
+\caption{Dos hospitales de referencia (izquierda) y tres hospitales (derecha). Tiempos en minutos.}\label{tab:hosp3}\input{tablas/t_hospitales_var}
+\end{table}
+
+\subsection{EXP6. Rendimiento de los algoritmos (OE4)}
+\textbf{Pregunta:} ¿se cumplen en la práctica las complejidades vistas en clase? \textbf{Cómo:} \texttt{./aed\_grafos --rendimiento}. Para tamaños crecientes tomamos subgrafos con una BFS desde un nodo (500 a 38.595 nodos para un origen; 100 a 1.000 para todos los pares). Cada medida es el mínimo de 3 repeticiones (clase, hasta 4.000 nodos), 1 (clase, más de 4.000) o 10 (cola de prioridad). Después ajustamos la pendiente en escala logarítmica, que es el exponente empírico de $n$.
+
+\begin{table}[H]\centering\small
+\caption{Dijkstra desde un origen: versión de clase frente a cola de prioridad.}\input{tablas/t_rend_sssp}
+\end{table}
+\begin{table}[H]\centering\small
+\caption{Todos los pares de nodos: Floyd, Dijkstra desde cada nodo y Warshall.}\input{tablas/t_rend_apsp}
+\end{table}
+\begin{figure}[H]\centering\includegraphics[width=\textwidth]{figuras/t4_rendimiento.png}\caption{Rendimiento en escala logarítmica; entre paréntesis, la pendiente ajustada.}\end{figure}
+
+\textbf{Resultado.} En la red completa el Dijkstra de clase tarda 966\,ms y la versión con cola de prioridad 5,7\,ms (168 veces menos), con resultados idénticos. Las pendientes confirman la teoría: 2,01 para Dijkstra de clase ($O(|V|^2)$), 1,22 para la cola ($O(|V|\log|V|)$ sobre un grafo disperso) y 3,16 para Floyd ($O(|V|^3)$). Con 1.000 nodos, repetir Dijkstra desde cada nodo es unas 4 veces más rápido que Floyd; Warshall es del orden de Floyd. Esto justifica no aplicar Floyd a la red completa y usarlo solo sobre subgrafos.
+
+\subsection{EXP7. Validación con cortes documentados}
+\textbf{Pregunta:} ¿marca el modelo como cortados los lugares que, según la prensa, se cortaron? \textbf{Cómo:} \texttt{scripts/08\_validacion.py}. Los cortes proceden de la prensa~\cite{infobae2026,euronews2025}. Para cada corte seleccionamos los tramos de esa carretera (por su referencia en OSM, o las carreteras principales de la franja si la referencia no coincide) dentro de una ventana alrededor de las localidades citadas, y comparamos el porcentaje de tramos que el modelo corta (criterio $\ge$50\,\%) con el porcentaje de toda la red. Un cociente mayor que 1 indica que el modelo concentra los cortes allí donde se observaron.
+
+\begin{table}[H]\centering\scriptsize
+\caption{Porcentaje de tramos cortados en la ventana / en toda la red (cociente).}\label{tab:valid}
+\resizebox{\textwidth}{!}{\input{tablas/t_validacion}}
+\end{table}
+
+\textbf{Resultado.} El modelo \emph{acierta} en la franja Los Urrutias--Los Alcázares (hasta 3,2 veces la media de la red) y en la RM-F54 para T=500 (1,9 veces). Se queda \emph{corto} en la A-30, que sale por debajo de la media (0,2 a 0,3 veces). La explicación más probable es que la cartografía oficial recoge desbordamiento de ríos y ramblas y no los encharcamientos por drenaje, que son los que suelen anegar una autovía en llano; es una hipótesis que no hemos podido comprobar con los datos disponibles. La referencia ``N-332'' de la prensa ya no coincide con la de OpenStreetMap en esa franja, de modo que ese corte se validó por criterio geográfico. Son solo tres cortes de prensa, suficientes para contrastar pero no para estimar una tasa de acierto.
+
+\subsection{Discusión de los resultados}
+\begin{itemize}
+  \item \textbf{PI1.} La red base es muy redundante: solo 68 de 5.488 puentes y 87 de 5.053 puntos de articulación aíslan 50 nodos o más, y ninguno más del 0,7\,\% de la red. La fragilidad no está en la topología sin inundar, sino en cuántos tramos se pierden a la vez.
+  \item \textbf{PI2.} La fragmentación crece con el periodo de retorno con cualquier criterio de corte. Los valores absolutos dependen mucho del criterio, de modo que los resultados con corte por contacto deben tomarse como cota superior.
+  \item \textbf{PI3.} Si los tramos inundados siguen siendo transitables pero lentos, el acceso al hospital se alarga entre un 31 y un 86\,\% (mediana). Los núcleos más afectados son los del entorno de Los Alcázares y la franja del Mar Menor, y parte de ellos pasa de Los Arcos a Santa Lucía.
+  \item \textbf{PI4.} La implementación importa mucho (168 veces entre dos versiones de Dijkstra) y el criterio de corte cambia el valor de los resultados, no su tendencia.
+\end{itemize}
+
+% =====================================================================
+\section{T5. Documentación y uso de la IA}\label{sec:t5}
+
+\subsection{Organización y modo de uso del repositorio}
+El repositorio contiene los scripts de preprocesado, el código C++, las pruebas, los resultados y esta memoria. Los pasos para reproducir el trabajo se describen en el anexo~\ref{sec:anexoA} y en el \texttt{README.md}. Repositorio: \url{https://github.com/paablo14/resilencia-viaria-dana}.
+
+\paragraph{Evolución del código.} El núcleo en C++ pasó por tres versiones que calculan exactamente lo mismo, todas conservadas en la carpeta \texttt{historial/} del repositorio: (v1) una primera versión escrita con ayuda de la IA, con nombres propios; (v2) la misma lógica reestructurada con los nombres y los pasos de las diapositivas del tema 4 (tabla~\ref{tab:corresp}); y (v3) la versión final, con \texttt{using namespace std;} como se usa en clase. Cada cambio se comprobó comparando los resultados de 15 configuraciones, las 991.786 pruebas y las 120 comprobaciones con NetworkX. Además, la carpeta \texttt{historial/v0\_ruta\_murcia\_cartagena/} conserva, sin cambios, la versión previa de Ruixiang (bitácora, filas P), que no se adoptó como base porque respondía a la ruta entre dos ciudades y no a la resiliencia de toda la comarca.
+
+\subsection{Aportación de cada miembro}
+Reparto del trabajo según las tareas de la actividad (T1 a T5).
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}\toprule\textbf{Miembro} & \textbf{Aportación}\\\midrule
+Pablo García Guerrero & \textbf{T1} (definición del objetivo); \textbf{T2} (selección de datasets y algoritmos, junto con Ruixiang); \textbf{T4} (ejecución, experimentos y análisis de resultados); \textbf{T5} (documentación, bitácora y repositorio). Planteó ampliar el enfoque de la primera versión de Ruixiang, que calculaba rutas entre dos ciudades, a un análisis de la resiliencia de toda la comarca con hospitales y varios escenarios, y dirigió el desarrollo del código final (el uso de la IA se detalla en el apartado~\ref{sec:ia}). Por una operación en el brazo recurrió a la IA con más intensidad que su compañero para poder llevar el trabajo adelante.\\
+Ruixiang Zheng Lin & \textbf{T2} (junto con Pablo); \textbf{T3} (desarrollo de los programas): sentó las bases. Diseñó y programó en C++17 una primera aplicación modular (CMake, libosmium y GDAL) con módulos de estructuras, localidades, carreteras, algoritmos, inundabilidad y resultados. Construyó el grafo de carreteras de toda la Región a partir del extracto de OpenStreetMap (641.183 nodos y 687.414 segmentos dirigidos, con sentidos únicos y rotondas) e implementó Dijkstra y A* con un coste que prioriza evitar los tramos inundables. Cruzó la red con las cuatro capas del SNCZI mediante un índice espacial R-tree y la intersección exacta de OGR (criterio de contacto) y probó los cuatro escenarios entre Murcia y Cartagena, con su propia bitácora. Esa versión no se utilizó como base del código final, pero sus decisiones sobre las capas, el sistema de referencia (EPSG:25830) y el criterio de contacto coinciden con las del código final (véase la bitácora, filas P1--P5).\\\bottomrule\end{tabularx}
+\end{center}
+
+\subsection{Uso de la IA generativa}\label{sec:ia}
+\paragraph{Herramientas.} Usamos dos herramientas de IA: Pablo, Claude Fable en la interfaz web claude.ai con el plan gratuito, y Ruixiang, ChatGPT para su propia versión del código. Escribimos la memoria en LaTeX con Overleaf.
+
+\paragraph{Cómo se usó la IA.} La IA fue un apoyo; las decisiones del trabajo las tomamos nosotros.
+\begin{itemize}
+  \item \textbf{Tema.} La IA propuso varios temas posibles y nosotros elegimos uno de ellos por la motivación personal descrita en el apartado~\ref{sec:t1}.
+  \item \textbf{Datasets.} Revisamos las fuentes, elegimos los datos y los descargamos y recortamos en nuestro equipo. La IA sugirió fuentes candidatas y enlaces de descarga.
+  \item \textbf{Algoritmos.} Propusimos aplicar los algoritmos vistos en clase y compararlos mediante simulaciones para elegir, a la vista de los resultados, los más adecuados. La IA propuso la selección inicial a partir de las diapositivas y justificó los algoritmos descartados.
+  \item \textbf{Código y experimentos.} La IA escribió los scripts de preprocesado (recorte de las zonas inundables, construcción del grafo y cruce con la inundación), el código C++, las pruebas y los scripts de análisis, y ejecutó los experimentos que le pedimos fase a fase. Nosotros revisamos los resultados y decidimos cómo continuar.
+  \item \textbf{Memoria.} La redactamos entre nosotros y la IA: ella ayudó con la estructura, los borradores y la generación de tablas y figuras desde los resultados, y nosotros la revisamos, corregimos y completamos.
+  \item \textbf{Versión previa de Ruixiang.} Ruixiang desarrolló su propia versión del código (apartado~\ref{sec:t5}, bitácora, filas P) y usó ChatGPT para depurarla y consultar dudas técnicas.
+\end{itemize}
+
+\paragraph{Cómo se verificó.} (i) Las pruebas unitarias con solución conocida y fuerza bruta (991.786 comprobaciones); (ii) la verificación de las 120 comprobaciones con NetworkX sobre los datos reales; (iii) los mapas de control; (iv) las comprobaciones de coherencia de la red base. Además, los resultados de rendimiento se contrastaron con la teoría de clase (exponentes 2, 3 y $\approx n\log n$).
+
+\paragraph{Errores de la IA detectados y corregidos.} Se documentan porque muestran el juicio crítico aplicado.
+\begin{enumerate}
+  \item \textbf{Núcleo inaccesible en la red base.} Los Alcázares salía sin acceso a ningún hospital sin inundación. La causa era que su nodo más cercano estaba en una bolsa de 50 nodos sin salida por sentidos únicos mal cerrados en OSM. Lo corregimos ajustando núcleos y hospitales solo a la mayor componente fuertemente conexa.
+  \item \textbf{Floyd y Warshall sobre el grafo reducido.} La propuesta inicial (T2) de aplicarlos a un grafo reducido de núcleos y hospitales no aportaba nada, porque esa matriz ya contiene caminos mínimos. Lo sustituimos por su uso sobre subgrafos de la red real, contrastados con Dijkstra.
+  \item \textbf{Corte total demasiado pesimista.} El criterio inicial de contacto aislaba incluso los hospitales en T=500. Añadimos la fracción inundada, los puentes transitables y la penalización.
+  \item \textbf{Referencia de carretera en la validación.} La validación de la ``N-332'' dio cero tramos porque esa referencia ya no existe en OSM en esa franja; pasamos a un criterio geográfico.
+  \item \textbf{Población duplicada.} Incluir el nodo municipal de Cartagena duplicaba la población de sus barrios; lo excluimos.
+  \item \textbf{Errores menores:} un nombre de función de NetworkX mal escrito en el primer intento y una simplificación geométrica demasiado lenta al dibujar, ambos corregidos por nosotros al ejecutarlos.
+\end{enumerate}
+
+\subsection{Bitácora}
+Registramos lo que pedimos a la IA y lo que hicimos, en orden cronológico. Hemos resumido los \emph{prompts} a partir de la conversación real. \pendiente{Revisar las fechas y la última columna antes de entregar y comprobar que cada uno puede explicar sus filas.}
+
+\paragraph{Versión previa de Ruixiang (no es el código final).} Antes de la fase A, Ruixiang desarrolló por su cuenta, con ayuda de ChatGPT para depurar y resolver dudas, una primera versión del código: una aplicación en C++17 que calcula la ruta entre localidades (Murcia--Cartagena) con Dijkstra y A* y compara la ruta más corta con otra que evita los tramos inundables. Esa versión funcionaba y aplicaba lo visto en clase, pero respondía a una pregunta más limitada: la mejor ruta entre dos ciudades. El concepto que queríamos para el trabajo final era distinto y más amplio: analizar la resiliencia de toda la zona estudiada, con todos sus núcleos de población y los hospitales, y por eso desarrollamos una versión nueva en lugar de continuar con aquella. El código y los resultados de este documento son los de la versión final (carpeta \texttt{src/}), no los de esa versión previa. La tabla recoge primero, en las filas P1--P5, lo aprovechable de aquel trabajo y después la cronología del código final.
+
+{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{@{}p{.035\textwidth}p{.1\textwidth}p{.2\textwidth}p{.22\textwidth}p{.2\textwidth}p{.13\textwidth}@{}}
+\toprule\textbf{N.º} & \textbf{Fecha y fase} & \textbf{Qué pedimos} & \textbf{Qué devolvió la IA} & \textbf{Incidencias y decisiones} & \textbf{Qué comprobamos y entendimos}\\\midrule\endhead
+P1 & 18-12-2026, previo (Ruixiang) & Aplicación en C++ que calcule rutas entre localidades de la Región de Murcia y compare la ruta más corta con otra que minimice la longitud de tramos inundables. & Aplicación modular en C++17 (CMake, libosmium, GDAL) con Dijkstra y A* y cuatro escenarios Q10--Q500; probada con Murcia--Cartagena. & Funcionaba correctamente, pero calculaba la ruta entre dos ciudades. Como el objetivo final era analizar toda la zona, se desarrolló una versión nueva; el código final es el de las filas 9 en adelante. & Que una ruta entre dos ciudades responde a una pregunta distinta de la nuestra, la resiliencia de toda la comarca; de ahí el cambio de enfoque.\\
+P2 & 18-12-2026, previo & Qué capas y con qué criterio cruzar la red con las zonas inundables. & Mismas capas del SNCZI (tercer ciclo, versión 27-07-2026) en EPSG:25830 y red de OSM proyectada a ese sistema. & Criterio de contacto: basta tocar el polígono, y se cuenta el tramo entero. Es el mismo criterio que EXP3 llama ``contacto'' y se reconoce como pesimista. & Que el criterio de contacto es conservador: cuenta como afectado el tramo entero aunque solo toque el borde del polígono.\\
+P3 & dic. 2026, previo & Probar los cuatro escenarios. & Los tramos afectados crecen de 45.795 (Q10) a 135.197 (Q500) y el desvío Murcia--Cartagena pasa de +12,8\,\% a +31,2\,\%. & La tendencia coincide con la de la versión final (más fragmentación al crecer $T$), aunque no son comparables en valor porque la red y la medida son distintas. & Que a mayor periodo de retorno hay más tramos afectados y mayor desvío, la misma tendencia que en nuestro análisis.\\
+P4 & dic. 2026, previo & Revisar el aviso de GDAL en Q500. & Aviso de anillos con orientación no válida, autocorregidos al leer. & En la versión final lo reparamos de forma explícita con \texttt{make\_valid} al recortar (\texttt{00\_recortar\_snczi.py}). & Que las capas del SNCZI pueden traer geometrías inválidas y conviene repararlas de forma explícita.\\
+P5 & dic. 2026, previo & Revisar lo pendiente antes de entregar. & Retirar mensajes de depuración y comprobar que el sistema de referencia coincide en red y capas. & En la versión final no hay mensajes de depuración y red y capas usan EPSG:25830. & Que antes de entregar hay que limpiar los mensajes de depuración y comprobar que red y capas usan el mismo sistema de referencia.\\
+\midrule
+1 & 18-12-2026, T1--T2 & Definir el objetivo (T1) de un problema de grafos sobre DANA en el Mar Menor y buscar datasets (T2). & Objetivos, OpenStreetMap y SNCZI como datasets, enlaces de descarga. & Decidimos usar los cuatro periodos de retorno. Aportamos la hoja de la actividad y un borrador previo, y aceptamos el tema. & Qué se quiere medir (OE1 a OE4) y qué significan los cuatro periodos de retorno: una probabilidad anual 1/T, no una duración.\\
+2 & 18-12-2026, T2 & Los enlaces directos de cada fichero y qué hacer con cada uno. & Tabla de descargas; enlaces directos extraídos de la web del MITECO; dos páginas antiguas daban error 404. & Descargamos los cuatro zips de Península y Baleares. Pegamos el texto de la web del MITECO para localizar los enlaces de T=100 y T=500, que faltaban. & Que T=100 y T=500 tenían enlaces distintos y que no valía cualquier página: dos enlaces antiguos ya no existían.\\
+3 & 18-12-2026, T1--T2 & Rehacer T1 y T2 con los algoritmos de las diapositivas. & T1 y T2 nuevos; selección de algoritmos del temario y justificación de los descartados. & Elegimos BFS, Tarjan, SCC, Dijkstra, Floyd y Warshall. Aportamos las diapositivas del tema 4 y fijamos la regla de que todo debe partir de lo visto en clase. & Qué problema resuelve cada algoritmo del tema 4 y por qué se descartan Prim, Kruskal, el orden topológico y los demás: no responden a los objetivos.\\
+4 & 18-12-2026, T5 & Ideas para mejorar el trabajo; plantilla de memoria en LaTeX. & Lista de mejoras (validación, sensibilidad, rendimiento, tests) y \texttt{main.tex}. & Aceptamos la validación con cortes reales, la sensibilidad y el rendimiento, y pedimos LaTeX y GitHub. & Que una validación con cortes reales, un análisis de sensibilidad y una medición de rendimiento hacen que el trabajo sea comprobable.\\
+5 & 18-12-2026, plan & Un miembro no podía ejecutar el código en su equipo: que la IA hiciera el código y los experimentos paso a paso, con bitácora. & Plan por fases (A--F); aviso de que la bitácora debe reflejar lo real. & Reflejaremos la aportación real de cada miembro. Decidimos que la IA hiciera el código y que la bitácora reflejara el proceso real. & Que la bitácora debe reflejar el proceso real, incluido quién hizo cada parte y con qué ayuda.\\
+6 & 18-12-2026, A & Cómo dar acceso a los dominios de descarga. & La IA no podía descargar de Geofabrik ni de MITECO. & Descargamos los datos en local y los recortamos antes de subirlos (límite de 500\,MB). Ejecutamos el comando en PowerShell y pegamos la salida como evidencia (199, 201, 208 y 208 polígonos). El chat no mostraba la carpeta Descargas y copiamos los ficheros al Escritorio. & Que la IA no podía descargar los datos, así que se descargaron y recortaron en local; la salida de la terminal queda como evidencia.\\
+7 & 18-12-2026, A & Un único comando con las rutas de Descargas. & Script \texttt{recortar\_snczi.py} y comando de PowerShell. & Guardamos la salida de la terminal como evidencia. & Que la salida de la terminal (199, 201, 208 y 208 polígonos) confirma que se hicieron los recortes de los cuatro escenarios.\\
+8 & 19-12-2026, A & Subida de los recortes y del \texttt{.pbf}; construir el grafo. & Grafo de 38.595 nodos y 54.057 aristas; núcleos y hospitales; mapa de control. & Acordamos la caja de la comarca y el criterio de núcleos. & Cómo es el grafo resultante (38.595 nodos y 54.057 aristas, con núcleos y hospitales) y cómo se ve en el mapa de control.\\
+9 & 19-12-2026, B--C & Fase B: código C++ con lo visto en clase, sin gastar de más. & TAD grafo, algoritmos, programa principal y pruebas. & Los Alcázares salía sin acceso: lo ajustamos a la mayor SCC. Pedimos que fuera lo más fiel posible a lo visto en clase. & Por qué se usan listas de adyacencia y no matriz (entre 1,5 y 11,9 GB) y que Los Alcázares sin acceso venía de una bolsa de calles de sentido único.\\
+10 & 19-12-2026, visual & Poder ver los resultados sin abrir zips. & Panel visual con mapas por escenario y gráficas. & Decidimos usar un panel visual con mapas por escenario. & Que ver los mapas por escenario permite comprobar a simple vista si los cortes tienen sentido.\\
+11 & 19-12-2026, D & Verificación de los algoritmos y ver el código. & 120 comprobaciones con NetworkX, todas coinciden. & Corregimos un fallo de nombre de función. Revisamos las diferencias que explicó la IA (versión iterativa de los recorridos; Kosaraju frente a ``Tarjan''). & Que las 120 comprobaciones coinciden con NetworkX, que la versión iterativa de los recorridos mantiene la complejidad sin desbordar la pila, y que el algoritmo de dos DFS de clase es en realidad el de Kosaraju.\\
+12 & 19-12-2026, E & Experimentar, visualizar y analizar siempre sobre lo visto en clase. & Fracción inundada, criticidad, sensibilidad, rendimiento y validación. & Vimos que el corte por contacto era demasiado pesimista y que ``N-332'' no coincide con OSM. Insistimos en un resultado profesional y comparativo. & Que solo 68 de 5.488 puentes son críticos, que la tendencia no depende del criterio de corte, que Dijkstra con cola es 168 veces más rápido y que la validación acierta en dos de tres cortes.\\
+13 & 20-12-2026, F & Memoria completa y profesional, dejando lo propio por completar. & Esta memoria (T1--T5), tablas y figuras generadas desde los resultados. & La revisamos por encima, preguntamos qué significa T=10 y añadimos la explicación del periodo de retorno. & Qué significa T=10 y por qué la mediana puede bajar entre escenarios con corte total: los núcleos más afectados salen de la muestra.\\
+14 & 20-12-2026, repositorio & Repositorio de GitHub profesional a partir del código y los resultados. & README con figuras, integración continua, licencia, \texttt{requirements.txt} y \texttt{CITATION.cff}; resumen y conclusiones de la memoria. & Creamos el repositorio, lo subimos desde la terminal, detectamos que un dato personal quedaba publicado en las fuentes de la memoria y lo corregimos. & Cómo se reproduce el trabajo (make, scripts y README) y que no deben publicarse datos personales en un repositorio público.\\
+15 & 20-12-2026, T5 & Incorporar la bitácora de Ruixiang, reescribir el uso de la IA y añadir la motivación personal. & Apartado 5 y apartado 1.1 reescritos. & Aclaramos que el código final es el de la versión final y que la versión de Ruixiang era otra (filas P). & Que el código final y la primera versión de Ruixiang son proyectos distintos y que hay que declarar con exactitud la ayuda de la IA.\\
+16 & 21-12-2026, T5 & Comprobar la reestructuración del código con los nombres de las diapositivas y recoger la versión previa de Ruixiang en el repositorio. & Carpeta \texttt{historial/} con v0 (Ruixiang), v1, v2 y v3, y tabla de correspondencia con las diapositivas. & Compilamos las dos versiones, repetimos las 991.786 pruebas y comparamos los resultados de seis escenarios: solo cambiaron los tiempos de ejecución. & Que se puede cambiar la forma del código sin cambiar lo que calcula, siempre que se compruebe.\\
+\bottomrule
+\end{longtable}}
+
+% =====================================================================
+\section{Conclusiones}\label{sec:conclusiones}
+\paragraph{Respuesta a las preguntas de investigación.}
+\begin{itemize}
+  \item \textbf{PI1 (puntos críticos).} La red sin inundar es muy redundante: de 5.488 puentes, 4.165 (el 76\,\%) son calles sin salida que aíslan un solo nodo, y solo 68 puentes y 87 puntos de articulación aíslan 50 nodos o más. El más crítico aísla 253 nodos, el 0,7\,\% de la red.
+  \item \textbf{PI2 (fragmentación).} Crece con el periodo de retorno con cualquier criterio de corte. Con el criterio de contacto se corta del 19,6\,\% (T=10) al 41,0\,\% (T=500) de los tramos y queda fuera de la red principal entre el 49\,\% y el 67\,\% de los nodos. Los valores absolutos dependen mucho del criterio (en T=10, entre 35 y 6 núcleos sin acceso según el umbral), por lo que el corte por contacto debe leerse como cota superior.
+  \item \textbf{PI3 (acceso a hospitales).} Con tramos inundados transitables a coste $\times 4$, la mediana pasa de 8,8 min a entre 11,6 min (T=10) y 16,4 min (T=500), es decir, entre un 31\,\% y un 86\,\% más. Los núcleos más afectados están en el entorno de Los Alcázares y de las ramblas del Mar Menor (Los Alcázares, +148\,\%; Dolores, +190\,\%), y algunos pasan de depender de Los Arcos a depender de Santa Lucía.
+  \item \textbf{PI4 (algoritmos y criterios).} La implementación importa: Dijkstra con cola de prioridad es 168 veces más rápido que el de clase en la red completa, y las pendientes medidas (2,01; 1,22; 3,16) coinciden con la teoría. El criterio de corte cambia el valor de los resultados, no su tendencia.
+\end{itemize}
+
+\paragraph{Qué algoritmos fueron más útiles.} Tarjan con impacto distinguió las calles sin salida de los cortes graves, que con el algoritmo básico parecían igual de importantes. Dijkstra inverso con varios orígenes (los hospitales) calculó el acceso de los 84 núcleos con una sola ejecución. Floyd y Warshall resultaron útiles solo como contraste sobre subgrafos: con la red completa necesitarían una matriz de varios gigabytes.
+
+\paragraph{Limitaciones.} (i) La cartografía del SNCZI no cubre toda la red fluvial y recoge desbordamiento de ríos y ramblas, no encharcamientos por drenaje; la cobertura de T=50 es menor que la de T=10, por lo que las comparaciones entre escenarios deben leerse con cautela. (ii) Los tiempos se calculan con la velocidad máxima de la vía, sin tráfico. (iii) No hay una definición única de tramo cortado, y por eso se prueban varias. (iv) La validación se limita a tres cortes documentados en prensa; el modelo acierta en dos y se queda corto en la A-30, y no basta para estimar una tasa de acierto.
+
+\paragraph{Recomendaciones prácticas.} Vigilar con prioridad los núcleos de la franja del Mar Menor y Los Alcázares, que son los que más tiempo pierden, y el acceso a Los Arcos del Mar Menor, que pierde núcleos asignados en T=100 y T=500 por la inundación de su entorno.
+
+\paragraph{Utilidad para las administraciones.} El trabajo muestra con claridad qué núcleos de población y qué tramos de carretera quedan afectados en cada escenario, y qué hospitales pierden acceso. Es fácil de aplicar: usa datos públicos (OpenStreetMap y el SNCZI), el núcleo en C++ ejecuta un escenario en unas décimas de segundo y el proceso es reproducible y puede repetirse en otras comarcas. Con estos resultados, un ayuntamiento o una institución podría priorizar actuaciones concretas, como mejorar el drenaje o preparar vías alternativas en los puntos críticos y reforzar los planes de emergencia en los núcleos más vulnerables. Para tomar decisiones definitivas habría que completarlo con calados de agua, tráfico real y drenaje urbano.
+
+\paragraph{Trabajo futuro.} Incorporar calados de agua y velocidades según la profundidad, datos de tráfico real, el drenaje urbano, otras comarcas, y algoritmos de búsqueda informada como A* para consultas de ruta concretas entre dos puntos.
+
+\paragraph{Aprendizaje sobre el uso de la IA.} La IA nos ahorró mucho tiempo en las tareas largas (preprocesado de datos, pruebas, tablas y figuras), pero no decidió qué estudiar ni revisó los resultados por nosotros. Sus errores, como el núcleo de Los Alcázares aislado en la red base, el criterio de corte demasiado pesimista o la referencia de carretera que ya no existía en OpenStreetMap (apartado~\ref{sec:ia}), solo aparecieron al ejecutar el código, contrastarlo con NetworkX y mirar los mapas. Aprendimos a pedirle que se limite a lo visto en clase, a verificar siempre con una implementación independiente y a dejar constancia exacta de qué hizo cada uno y con qué ayuda. También aprendimos que trabajar con una IA obliga a entender el código para poder explicarlo y defenderlo.
+
+% =====================================================================
+\appendix
+\section{Reproducción paso a paso}\label{sec:anexoA}
+\begin{enumerate}
+  \item Descargar \texttt{murcia-*.osm.pbf} de Geofabrik y los cuatro zips de zonas inundables del MITECO (enlaces en \texttt{datasets/FUENTES.md}); anotar fecha y hash SHA-256.
+  \item \texttt{pip install geopandas pyogrio pyproj shapely osmium scipy networkx matplotlib pandas}
+  \item \texttt{python scripts/00\_recortar\_snczi.py --entrada <zips> --salida <carpeta>}
+  \item \texttt{python scripts/01\_construir\_grafo.py --pbf <fichero.pbf> --salida datasets/procesado}
+  \item \texttt{python scripts/02\_aristas\_inundadas.py --procesado datasets/procesado --inundable <carpeta>}
+  \item \texttt{python scripts/06\_fraccion\_inundada.py <carpeta>}
+  \item \texttt{make \&\& make test}
+  \item \texttt{python scripts/05\_verificar\_networkx.py}, \texttt{python scripts/07\_sensibilidad.py}, \texttt{./aed\_grafos --rendimiento}, \texttt{python scripts/08\_validacion.py <fichero.pbf>}
+  \item \texttt{python scripts/09\_figuras\_t4.py} y \texttt{python scripts/11\_tablas\_figuras\_memoria.py}
+\end{enumerate}
+
+\section{Velocidades por defecto}
+\begin{table}[H]\centering\small
+\caption{Velocidad (km/h) usada cuando la vía no tiene \texttt{maxspeed}.}\label{tab:vel}
+\begin{tabular}{@{}lrlr@{}}\toprule\textbf{Tipo de vía} & \textbf{km/h} & \textbf{Tipo de vía} & \textbf{km/h}\\\midrule
+motorway & 120 & tertiary & 60\\ motorway\_link & 60 & tertiary\_link & 40\\ trunk & 100 & unclassified & 50\\ trunk\_link & 60 & residential & 40\\
+primary & 80 & living\_street & 20\\ primary\_link & 50 & service & 20\\ secondary & 70 & & \\ secondary\_link & 40 & & \\\bottomrule\end{tabular}
+\end{table}
+
+\section{Código fuente}\label{sec:codigo}
+Este anexo recoge el código C++ completo del núcleo algorítmico y de sus pruebas. Los scripts de Python del preprocesado y del análisis, los datos y los resultados están en el repositorio: \url{https://github.com/paablo14/resilencia-viaria-dana}.
+
+\lstset{language=C++,numbers=left,numberstyle=\tiny\color{gray},basicstyle=\ttfamily\scriptsize,breaklines=true,breakatwhitespace=false,frame=single,tabsize=4,showstringspaces=false,keywordstyle=\color{umured}\bfseries,commentstyle=\color{gray}\itshape}
+
+\subsection{\texttt{src/grafo.hpp}: TAD grafo con listas de adyacencia}
+\lstinputlisting{codigo/grafo.hpp}
+
+\subsection{\texttt{src/algoritmos.hpp}: algoritmos de grafos}
+\lstinputlisting{codigo/algoritmos.hpp}
+
+\subsection{\texttt{src/main.cpp}: programa principal}
+\lstinputlisting{codigo/main.cpp}
+
+\subsection{\texttt{tests/test\_algoritmos.cpp}: pruebas}
+\lstinputlisting{codigo/test_algoritmos.cpp}
+
+% =====================================================================
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{apuntes2026} Hernández López, J. A. \emph{Grafos}. Algoritmos y Estructuras de Datos I, Universidad de Murcia, 3 de noviembre de 2026 (diapositivas).
+\bibitem{aemet2026} AEMET. \emph{Resumen climatológico mensual en la Región de Murcia: octubre de 2026 (avance)}. \url{https://www.aemet.es/documentos/es/serviciosclimaticos/vigilancia_clima/resumenes_climat/ccaa/region-de-murcia/avance_climat_mur_oct_2026.pdf}
+\bibitem{infobae2026} Infobae. \emph{Murcia activa alertas por lluvias e inundaciones mientras la A-30 queda anegada hacia Cartagena}, 2 de octubre de 2026. \url{https://www.infobae.com/espana/2026/10/02/murcia-activa-alertas-por-lluvias-e-inundaciones-mientras-la-a-30-queda-anegada-hacia-cartagena/}
+\bibitem{telecinco2026} Telecinco. \emph{DANA Adam: noche de diluvios en Alicante y Murcia}, 20 de octubre de 2026. \url{https://www.telecinco.es/noticias/tiempo/20261020/lluvias-dana-adam-diluvio-alicante-murcia-barrancos-desbordados-personas-atrapadas_18_020480259.html}
+\bibitem{euronews2025} Euronews. \emph{Alerta roja en Alicante y Murcia por el paso de la DANA Alice}, 10 de octubre de 2025. \url{https://es.euronews.com/2025/10/10/alerta-roja-en-la-alicante-y-murcia-por-el-paso-de-la-dana-alice-lluvias-torrenciales-y-de}
+\bibitem{miteco_zi} MITECO. \emph{Zonas Inundables asociadas a periodos de retorno}. Fuente: <<\copyright\ Ministerio para la Transición Ecológica y el Reto Demográfico>>. \url{https://www.miteco.gob.es/es/cartografia-y-sig/ide/descargas/agua/zi-lamina.html}
+\bibitem{osm} OpenStreetMap contributors. Datos bajo licencia ODbL; extractos de Geofabrik. \url{https://download.geofabrik.de/europe/spain.html}
+\bibitem{networkx} Hagberg, A., Schult, D., Swart, P. \emph{Exploring network structure, dynamics, and function using NetworkX}. SciPy 2008.
+\end{thebibliography}
+
+\end{document}

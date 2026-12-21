@@ -1,0 +1,85 @@
+nombre,tipo,poblacion,nodo,lon,lat,dist_snap_m
+Albujón,neighbourhood,2167,12812,-1.048015,37.716977,69.5
+Algameca Chica,suburb,,12214,-1.000145,37.588342,285.4
+Alumbres,neighbourhood,2053,26869,-0.914664,37.606038,14.8
+Avileses,neighbourhood,1120,2280,-0.942121,37.848849,22.0
+Balsapintada,neighbourhood,1305,34286,-1.105297,37.753782,19.6
+Balsicas,neighbourhood,3551,14768,-0.955821,37.816967,38.0
+Barriada Cuatro Santos,neighbourhood,2710,2331,-0.994744,37.622772,15.3
+Barriada Hispanoamérica,neighbourhood,3920,11825,-1.009911,37.633602,54.1
+Barriada San Cristóbal,neighbourhood,2351,9890,-1.002107,37.646904,47.7
+Barriada San Ginés,neighbourhood,5006,29041,-0.974496,37.610286,12.3
+Barriada Virgen de la Caridad,neighbourhood,2804,8210,-0.978801,37.615276,10.9
+Barriada de Villalba,neighbourhood,1142,10508,-1.010390,37.610782,16.4
+Barrio de Peral,neighbourhood,16156,4157,-0.986529,37.623638,27.4
+Barrio de la Concepción,neighbourhood,4007,8973,-0.996887,37.604180,15.2
+Cabo de Palos,neighbourhood,1052,27454,-0.702373,37.633388,46.3
+Canteras,neighbourhood,2631,10208,-1.043616,37.612928,14.4
+Casco Antiguo,neighbourhood,41520,3917,-0.983821,37.602152,39.1
+Corvera,suburb,2299,3837,-1.157099,37.830763,35.1
+Cuatro Vientos,hamlet,,23745,-1.159446,37.722898,23.6
+Cuevas de Reyllo,neighbourhood,1013,34511,-1.242653,37.734975,36.2
+Dolores,neighbourhood,2163,26256,-0.870476,37.777398,30.2
+El Alamillo,neighbourhood,1245,11759,-1.248513,37.578260,83.0
+El Algar,neighbourhood,5806,22196,-0.867349,37.648045,16.8
+El Mirador,neighbourhood,1456,14288,-0.854249,37.842312,8.9
+Ensanche,neighbourhood,5801,34628,-0.986976,37.612386,22.8
+Fuente Vieja,hamlet,,25144,-1.096758,37.609604,18.1
+Fuente Álamo,town,9803,33799,-1.172857,37.722550,22.1
+Hacienda del Álamo,hamlet,,38586,-1.190361,37.759734,6.9
+La Aljorra,neighbourhood,4673,22770,-1.069014,37.691979,39.9
+La Aparecida,neighbourhood,1133,11091,-0.954795,37.667710,15.4
+La Loma,neighbourhood,1303,4329,-1.032290,37.615623,24.9
+La Manga del Mar Menor,neighbourhood,2451,28921,-0.720052,37.653738,34.1
+La Manga del Mar Menor,neighbourhood,2810,26521,-0.738550,37.736292,186.0
+La Palma,neighbourhood,3904,23374,-0.962665,37.689259,21.4
+La Puebla,neighbourhood,1253,3404,-0.920335,37.717977,5.6
+La Unión,town,18422,8567,-0.877844,37.617190,4.5
+La Vaguada,neighbourhood,2907,29690,-1.023110,37.616891,51.2
+La Vereda,neighbourhood,2376,9392,-0.986601,37.631363,36.0
+Las Lomas,neighbourhood,1595,15417,-0.856455,37.649954,20.0
+Las Lomas del Rame,neighbourhood,1002,6817,-0.876126,37.725802,33.2
+Las Palas,neighbourhood,1368,16358,-1.188850,37.662241,17.5
+Llano del Beal,neighbourhood,1289,2774,-0.836287,37.623753,26.3
+Lo Ferro,neighbourhood,1028,32165,-0.995648,37.799573,26.0
+Lo Pagán,neighbourhood,4753,5594,-0.787813,37.818953,33.7
+Lobosillo,neighbourhood,1409,12666,-1.082655,37.729495,16.8
+Loma de Abajo,neighbourhood,1057,20355,-0.790477,37.827110,109.4
+Los Alcázares,town,13706,15935,-0.851605,37.739001,49.9
+Los Antolinos,neighbourhood,1350,31879,-0.807342,37.834826,34.1
+Los Arcos,hamlet,,2111,-1.178671,37.798309,304.0
+Los Barreros,neighbourhood,7342,9427,-0.999015,37.628983,28.8
+Los Belones,neighbourhood,2394,19555,-0.778072,37.622971,20.6
+Los Cuarteros,neighbourhood,3093,9164,-0.780600,37.825225,25.9
+Los Dolores,neighbourhood,5530,10798,-1.001613,37.638404,27.4
+Los Gabatos,neighbourhood,5658,9934,-1.007986,37.639899,44.1
+Los Mateos,neighbourhood,1942,8465,-0.971390,37.602165,12.9
+Los Narejos,neighbourhood,3118,12213,-0.841524,37.761878,33.8
+Los Nietos,neighbourhood,1660,27556,-0.786555,37.649384,17.5
+Los Partidarios,hamlet,,36699,-0.906060,37.610995,24.4
+Los Peñascos,neighbourhood,1638,12436,-0.779690,37.830676,22.4
+Los Sotos Nuevos,hamlet,,32147,-0.963168,37.761928,33.5
+Los Sáez,neighbourhood,1100,33052,-0.804701,37.823662,117.9
+Mingrano,suburb,18,37743,-1.227118,37.636139,576.9
+Molinos Marfagones,neighbourhood,2721,10753,-1.042268,37.629249,27.7
+Playa Honda,neighbourhood,1515,8818,-0.734102,37.628571,35.3
+Polígono de Santa Ana,neighbourhood,6955,9996,-1.012986,37.652850,59.4
+Pozo Estrecho,neighbourhood,4799,32717,-0.992098,37.709892,34.2
+Punta Calera,neighbourhood,2303,6533,-0.833610,37.758018,49.2
+Roda,neighbourhood,2264,14464,-0.858887,37.770166,32.6
+Roldán,neighbourhood,5726,7194,-1.006511,37.797675,45.3
+San Antonio Abad,neighbourhood,13387,9775,-0.998328,37.617078,8.2
+San Cayetano,neighbourhood,1267,19014,-0.895960,37.816574,14.4
+San Javier,town,16823,19295,-0.834554,37.805957,17.5
+San Pedro del Pinatar,town,10908,34618,-0.790243,37.833892,34.2
+Santa Lucía,neighbourhood,3697,8897,-0.970426,37.598799,15.3
+Santiago de la Ribera,neighbourhood,10100,19575,-0.807615,37.804148,28.5
+Sucina,suburb,2316,3634,-0.939024,37.889091,23.6
+Torre-Pacheco,town,19970,24462,-0.953773,37.742939,37.7
+Urbanización Castillitos,neighbourhood,1327,9235,-1.004177,37.633838,32.6
+Urbanización Mar Menor Golf,neighbourhood,1394,6929,-0.914006,37.743756,19.7
+Urbanización Media Sala,neighbourhood,1609,24914,-1.002769,37.625712,47.5
+Urbanización Mediterráneo,neighbourhood,5664,3992,-1.000967,37.621446,59.9
+Urbanización Nueva Cartagena,neighbourhood,3198,26785,-1.006897,37.620891,19.7
+Urbanización la Torre Golf,neighbourhood,1106,7388,-1.004699,37.820333,182.7
+Vista Alegre,neighbourhood,1135,1884,-0.943192,37.607583,42.0
